@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 8 — cron Automation &amp; the Stream Editor sed</title>
+<link rel="stylesheet" href="style.css">
+<script>(function(){var t=localStorage.getItem("sc-theme");if(t==="dark"||(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-theme","dark");})();</script>
+<script src="app.js" defer></script>
+</head>
+<body data-track>
+<div class="topnav"><span><a href="index.html">🐧 SC Prep</a> Week 8</span></div>
+<div class="wrap">
+
+<h1>Week 8 — Automating with cron &amp; Editing Streams with sed</h1>
+
+<h2>1. cron — run scripts on a schedule</h2>
+<p>Tools: <code>crontab</code> (per-user schedules), <code>at</code> (run once at a time),
+<code>anacron</code> (catch up missed runs), <code>logrotate</code>. System locations:
+<code>/etc/crontab</code>, <code>/etc/cron.d</code>, <code>/etc/cron.{hourly,daily,weekly,monthly}</code>.</p>
+<pre><code>crontab -e     # edit your schedule
+crontab -l     # list it
+crontab -r     # remove it</code></pre>
+<h3>The 5 fields (memorise the order!)</h3>
+<pre><code>┌───────── minute        (0–59)
+│ ┌─────── hour          (0–23)
+│ │ ┌───── day of month  (1–31)
+│ │ │ ┌─── month         (1–12)
+│ │ │ │ ┌─ day of week   (0–7, 0 and 7 = Sunday)
+│ │ │ │ │
+*  *  *  *  *  command</code></pre>
+<table>
+<tr><th>Entry</th><th>Runs</th></tr>
+<tr><td><code>0 3 * * *</code></td><td>every day at 03:00 (3 AM — not PM!)</td></tr>
+<tr><td><code>*/12 * * * *</code></td><td>every 12 minutes → 5/hour × 24 = <strong>120 times a day</strong> (real ET NAT)</td></tr>
+<tr><td><code>30 6 * * 1</code></td><td>Mondays 06:30</td></tr>
+<tr><td><code>0 0 1 * *</code></td><td>1st of every month, midnight</td></tr>
+<tr><td><code>15 14 * * 0</code></td><td>Sundays 14:15</td></tr>
+</table>
+<div class="viva">Real ET: <code>0 3 * * * /home/user/cleanup.sh &gt;&gt; /var/log/cleanup.log
+2&gt;&amp;1</code> → "runs at 3 AM daily, stdout AND stderr <em>appended</em> to cleanup.log."
+Watch for the &gt;&gt; (append) vs &gt; (overwrite) distractor.</div>
+<pre><code>at 09:30            # run once at 9:30 (type commands, Ctrl+D)
+atq                 # queue;  atrm N  removes job N
+watch -n 5 date     # re-run a command every 5 s on screen</code></pre>
+
+<h2>2. sed — the stream editor</h2>
+<p><strong>Model:</strong> sed reads input <em>line by line</em> into the <strong>pattern
+space</strong>, applies your commands, prints the result, clears, repeats. A second buffer, the
+<strong>hold space</strong>, persists between lines for advanced tricks. By default the input
+file is <strong>never modified</strong> (use <code>-i</code> to edit in place).</p>
+<pre><code>sed 's/old/new/' f.txt        # replace FIRST occurrence per line
+sed 's/old/new/g' f.txt       # replace ALL occurrences (g = global)
+sed 's/old/new/2' f.txt       # only the 2nd occurrence per line
+sed -i 's/old/new/g' f.txt    # -i : modify the file itself (careful!)
+sed -n '5p' f.txt             # -n: no auto-print; p: print → only line 5
+sed -n '1,10p' f.txt          # print lines 1–10 (≡ head -10)
+sed '3d' f.txt                # delete line 3 (from output)
+sed '/^$/d' f.txt             # delete empty lines
+sed '11q' f.txt               # quit after line 11 (prints 1–11... use 10q for 10!)
+sed 's/.../.../w out.txt'     # w: write changed lines to file
+sed -e 's/a/b/' -e 's/c/d/'   # multiple commands
+sed 'y/abc/xyz/'              # transliterate a→x, b→y, c→z</code></pre>
+
+<h3>Addresses — WHICH lines the command touches</h3>
+<table>
+<tr><th>Address</th><th>Selects</th></tr>
+<tr><td><code>5</code></td><td>line 5</td></tr>
+<tr><td><code>$</code></td><td>last line</td></tr>
+<tr><td><code>5,15</code></td><td>lines 5–15</td></tr>
+<tr><td><code>1~3</code></td><td>every 3rd line starting from 1</td></tr>
+<tr><td><code>/regex/</code></td><td>lines matching regex</td></tr>
+<tr><td><code>/re1/,/re2/</code></td><td>from first re1 match to first re2 match</td></tr>
+<tr><td><code>/re/,+4</code></td><td>matching line plus next 4</td></tr>
+<tr><td><code>5,/re/</code></td><td>line 5 until first re match</td></tr>
+</table>
+<pre><code>sed '/TEST/s/FAIL/PASS/g' results.log
+# → replace FAIL with PASS ONLY on lines containing TEST   ← real ET MCQ
+
+sed '2,8s/hello/world/g' f.txt     # substitution only on lines 2–8
+sed '/DEBUG/d' app.log             # delete all DEBUG lines</code></pre>
+
+<div class="viva">Combined address + s/// is the most-tested sed pattern:
+"<code>sed '/X/s/A/B/g'</code> replaces A with B only in lines containing X." Second favourite:
+<code>-n</code> plus <code>p</code> prints only selected lines — without <code>-n</code>
+you'd see every line PLUS duplicates of matches.</div>
+
+<h3>sed in scripts and pipes</h3>
+<pre><code>cat access.log | sed 's/ERROR/**ERROR**/' | less
+sed -f fixes.sed input.txt          # commands stored in a file
+echo "report.txt" | sed 's/report/file/'    # → file.txt (real ET setup)
+sed -n 's/.* \([0-9.]*%\) packet loss.*/\1/p'   # extract with group \1</code></pre>
+<p><code>s/.../.../p</code> with <code>-n</code> prints only lines where a substitution
+happened. Groups: <code>\(...\)</code> captures, <code>\1</code> recalls (BRE syntax).</p>
+
+<h2>3. Startup scripts (context)</h2>
+<p>Services and boot tasks live in <code>/etc/init.d/</code> (runlevel scripts) — cron's
+system-wide jobs sit alongside them. You only need to recognise these paths.</p>
+
+<h2>Check yourself</h2>
+<div class="qa"><p class="q">Cron entry to run backup.sh every Sunday at 23:45?</p>
+<p class="a"><code>45 23 * * 0 /path/backup.sh</code> — minute first, then hour; 0 = Sunday.</p></div>
+<div class="qa"><p class="q">How many times does <code>*/15 * * * *</code> fire per day?</p>
+<p class="a">Every 15 min = 4/hour × 24 = 96.</p></div>
+<div class="qa"><p class="q">Replace "cat" with "dog" everywhere in pets.txt, saving the change?</p>
+<p class="a"><code>sed -i 's/cat/dog/g' pets.txt</code> — without -i the file is untouched (output only).</p></div>
+<div class="qa"><p class="q">Print only lines 20–25 of a file with sed?</p>
+<p class="a"><code>sed -n '20,25p' file</code>.</p></div>
+<div class="qa"><p class="q">What does <code>sed '/^#/d' conf</code> output?</p>
+<p class="a">The file without comment lines (lines starting with #). File itself unchanged.</p></div>
+
+<div class="pager">
+<a href="qb7.html" data-dir="prev">← Week 7 questions</a>
+<a href="qb8.html" data-dir="next">Week 8 questions →</a>
+</div>
+</div>
+</body>
+</html>

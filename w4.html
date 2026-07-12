@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 4 — Pattern Matching: Regex, grep &amp; globs</title>
+<link rel="stylesheet" href="style.css">
+<script>(function(){var t=localStorage.getItem("sc-theme");if(t==="dark"||(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-theme","dark");})();</script>
+<script src="app.js" defer></script>
+</head>
+<body data-track>
+<div class="topnav"><span><a href="index.html">🐧 SC Prep</a> Week 4</span></div>
+<div class="wrap">
+
+<h1>Week 4 — Pattern Matching: Regex, grep &amp; globs</h1>
+
+<p>The last week of the Quiz 1 syllabus, and the one worth the most marks per minute of study.
+Nearly a third of Quiz 1 is "which grep command matches these lines?". Learn to
+<em>read</em> a regex slowly, symbol by symbol, and these become free marks.</p>
+
+<h2>1. grep basics</h2>
+<pre><code>grep 'pattern' file          # print lines containing pattern
+cmd | grep 'pattern'         # filter another command's output
+grep -E 'pattern' file       # use Extended regex (ERE)
+egrep 'pattern' file         # same as grep -E</code></pre>
+<table>
+<tr><th>Flag</th><th>Effect</th></tr>
+<tr><td><code>-i</code></td><td>case-insensitive</td></tr>
+<tr><td><code>-v</code></td><td><strong>invert</strong> — print lines that do NOT match</td></tr>
+<tr><td><code>-c</code></td><td>count matching lines (per file)</td></tr>
+<tr><td><code>-n</code></td><td>show line numbers</td></tr>
+<tr><td><code>-o</code></td><td>print <strong>only the matched part</strong>, one match per line</td></tr>
+<tr><td><code>-w</code></td><td>match whole words only</td></tr>
+<tr><td><code>-x</code></td><td>match whole lines only</td></tr>
+<tr><td><code>-l</code> / <code>-L</code></td><td>print only <strong>names of files</strong> with a match / with NO match</td></tr>
+<tr><td><code>-r</code></td><td>recursive through directories</td></tr>
+<tr><td><code>-E</code> / <code>-F</code> / <code>-P</code></td><td>ERE / fixed strings (no regex) / Perl regex (supports <code>\d</code>)</td></tr>
+</table>
+
+<h2>2. Regex symbols (BRE and ERE)</h2>
+<table>
+<tr><th>Symbol</th><th>Matches</th></tr>
+<tr><td><code>.</code></td><td>any ONE character</td></tr>
+<tr><td><code>*</code></td><td>previous item repeated <strong>0 or more</strong> times</td></tr>
+<tr><td><code>^</code></td><td>start of line (anchor)</td></tr>
+<tr><td><code>$</code></td><td>end of line (anchor)</td></tr>
+<tr><td><code>[abc]</code></td><td>any one of a, b, c</td></tr>
+<tr><td><code>[a-z0-9]</code></td><td>ranges work inside brackets</td></tr>
+<tr><td><code>[^abc]</code></td><td>any character EXCEPT a, b, c</td></tr>
+<tr><td><code>\.</code></td><td>a literal dot (escape special chars with <code>\</code>)</td></tr>
+<tr><td><code>\b</code></td><td>word boundary</td></tr>
+</table>
+<p><strong>ERE-only</strong> (or escape them in BRE):</p>
+<table>
+<tr><th>Symbol</th><th>Matches</th></tr>
+<tr><td><code>+</code></td><td>previous item <strong>1 or more</strong> times</td></tr>
+<tr><td><code>?</code></td><td>previous item 0 or 1 time</td></tr>
+<tr><td><code>{n}</code></td><td>exactly n times; <code>{n,m}</code> n to m; <code>{n,}</code> n or more</td></tr>
+<tr><td><code>|</code></td><td>alternation: <code>cat|dog</code></td></tr>
+<tr><td><code>( )</code></td><td>grouping</td></tr>
+</table>
+<div class="viva">grep vs egrep — real MSQ: egrep supports <code>|</code>, <code>+</code>,
+<code>?</code>, <code>{}</code> directly; plain grep (BRE) treats them as literals unless escaped
+(<code>\+</code>, <code>\?</code>, <code>\{n\}</code>, <code>\|</code>). egrep ≡ <code>grep
+-E</code>. They are NOT identical, and plain grep is NOT ERE by default.</div>
+
+<h3>POSIX character classes</h3>
+<table>
+<tr><th>Class</th><th>Same as</th></tr>
+<tr><td><code>[[:digit:]]</code></td><td>[0-9]</td></tr>
+<tr><td><code>[[:alpha:]]</code></td><td>letters</td></tr>
+<tr><td><code>[[:alnum:]]</code></td><td>letters + digits</td></tr>
+<tr><td><code>[[:upper:]]</code> / <code>[[:lower:]]</code></td><td>A-Z / a-z</td></tr>
+<tr><td><code>[[:space:]]</code> / <code>[[:blank:]]</code></td><td>whitespace / space+tab</td></tr>
+<tr><td><code>[[:punct:]]</code></td><td>punctuation</td></tr>
+<tr><td><code>[[:print:]]</code> / <code>[[:graph:]]</code></td><td>printable / non-space printable</td></tr>
+<tr><td><code>[[:cntrl:]]</code></td><td>control characters</td></tr>
+</table>
+<pre><code>egrep '[[:digit:]]{12}' f.txt        # 12 consecutive digits
+egrep '\b[[:digit:]]{6}\b' f.txt     # exactly-6-digit numbers (word-bounded)
+grep '^$' f.txt                      # empty lines
+grep -v '^$' f.txt                   # skip empty lines</code></pre>
+
+<h3>Backreferences</h3>
+<pre><code>\(hello\).*\1        # BRE: line contains hello twice
+(hello).*\1          # ERE version
+grep -P '(\d)\1'     # PCRE: a digit repeated twice in a row (\d needs -P!)</code></pre>
+<div class="viva"><code>\d</code> does NOT work in plain grep or grep -E — only with
+<code>grep -P</code> (Perl). A real ET question hinges on exactly this.</div>
+
+<h2>3. Reading a regex, step by step (exam method)</h2>
+<pre><code>grep -E '^[a-z0-9._]+@[a-z]+\.[a-z]{2,4}$' users.txt</code></pre>
+<ol>
+<li><code>^ … $</code> — the WHOLE line must match (it's anchored both ends).</li>
+<li><code>[a-z0-9._]+</code> — 1+ lowercase letters/digits/dots/underscores.</li>
+<li><code>@</code> — literal @.</li>
+<li><code>[a-z]+</code> — 1+ lowercase letters (domain name).</li>
+<li><code>\.</code> — literal dot.</li>
+<li><code>[a-z]{2,4}</code> — TLD of 2–4 lowercase letters.</li>
+</ol>
+<p>→ "Lines that are exactly a lowercase email address (digits, dots, underscores allowed),
+domain ending 2–4 letters." That is a real Quiz 1 answer, word for word.</p>
+
+<h3>The IP-address classic</h3>
+<pre><code>grep -E '^([1-9]|[1-9][0-9]|1[0-1][0-9]|12[0-6])\.' ips.txt</code></pre>
+<ul>
+<li><code>[1-9]</code> → 1–9</li>
+<li><code>[1-9][0-9]</code> → 10–99</li>
+<li><code>1[0-1][0-9]</code> → 100–119</li>
+<li><code>12[0-6]</code> → 120–126</li>
+</ul>
+<p>First octet 1–126 = <strong>Class A, excluding loopback 127</strong>. Asked twice in real
+papers (as MCQ and as a count-the-matches NAT).</p>
+
+<h2>4. Globs (wildcards) vs regex — do NOT confuse!</h2>
+<p><strong>Globs</strong> are what the <em>shell</em> expands in filenames (ls, cp, rm...).
+<strong>Regex</strong> is what grep/sed/awk use on text. Same symbols, different meanings!</p>
+<table>
+<tr><th>Glob</th><th>Meaning (filenames)</th><th>In regex it would be</th></tr>
+<tr><td><code>*</code></td><td>any string (any length)</td><td><code>.*</code></td></tr>
+<tr><td><code>?</code></td><td>exactly ONE character</td><td><code>.</code></td></tr>
+<tr><td><code>[a-z]</code></td><td>one char from set</td><td>same</td></tr>
+</table>
+<pre><code>ls file_[a-z][0-9].txt | wc -l   # files like file_a1.txt  ← real Quiz 1
+ls sales_[a-z].csv               # sales_ + ONE lowercase letter + .csv
+ls *.txt                         # every .txt file</code></pre>
+
+<h2>5. cut — trim columns (appears with grep in Q1 papers)</h2>
+<pre><code>cut -c 1-4 f.txt            # characters 1–4 of each line
+cut -c 5- f.txt             # character 5 to end
+cut -d' ' -f1 f.txt         # split by space, take field 1
+cut -d':' -f1,3 /etc/passwd # fields 1 and 3, colon-separated
+cat f | cut -d';' -f2 | cut -d',' -f1   # chains allowed</code></pre>
+
+<h2>6. Quiz 1 checklist — you are ready when you can…</h2>
+<ul>
+<li>read <code>ls -l</code> output completely (type, permissions, links, owner, group, size)</li>
+<li>convert chmod numbers ↔ rwx strings instantly</li>
+<li>count inodes with hard + soft links</li>
+<li>quit vi in all 4 ways; do <code>:%s/old/new/g</code>; nano Ctrl+O/Ctrl+X; emacs C-x C-s</li>
+<li>match ping/traceroute/nslookup/netstat/ifconfig to their jobs; explain SSH keys</li>
+<li>predict output of <code>&amp;&amp;</code> / <code>||</code> chains and count brace-expansion results</li>
+<li>choose between <code>&gt;</code>, <code>&gt;&gt;</code>, <code>2&gt;</code>, <code>2&gt;&amp;1</code>, <code>|</code>, <code>tee</code></li>
+<li>slice lines with head/tail; count with wc -l</li>
+<li>read any grep -E pattern aloud symbol by symbol</li>
+<li>know apt-get update/upgrade/remove/purge/autoremove/clean and dpkg -i/-L/-S</li>
+</ul>
+
+<h2>Check yourself</h2>
+<div class="qa"><p class="q">Match files that start with <code>report</code> (lowercase) and end exactly with <code>.txt</code>?</p>
+<p class="a"><code>grep '^report.*\.txt$' file</code>. The <code>\.</code> matters — an unescaped dot would also match reportXtxt.</p></div>
+<div class="qa"><p class="q">What does <code>grep -E '^[A-Za-z]{3}[0-9]{2}$'</code> match?</p>
+<p class="a">Lines that are ENTIRELY 3 letters followed by 2 digits (anchored ^ and $) — e.g. "abc12". Real Quiz 1 answer: "exactly 3 letters followed by exactly 2 digits".</p></div>
+<div class="qa"><p class="q">Count files named <code>img_</code> + one digit + one lowercase letter + <code>.png</code>?</p>
+<p class="a"><code>ls img_[0-9][a-z].png | wc -l</code> — glob classes, one char each.</p></div>
+<div class="qa"><p class="q">Print only lines NOT containing "error"?</p>
+<p class="a"><code>grep -v 'error' file</code>. (-v = invert match.)</p></div>
+<div class="qa"><p class="q">Lines where "ID: " is followed by exactly 3 digits at the end?</p>
+<p class="a"><code>egrep 'ID: [0-9]{3}$'</code> or <code>grep '^ID: [0-9][0-9][0-9]$'</code>. <code>{2,3}</code> or <code>{3,}</code> would wrongly match 4-digit IDs (real MSQ trap).</p></div>
+
+<div class="tip">Quiz 1 syllabus ends here. Do the <a href="qb4.html">Week 4 question bank</a>,
+then attempt <a href="mock-q1-1.html">Quiz 1 Mock Test 1</a> and
+<a href="mock-q1-2.html">Mock Test 2</a> under exam conditions (60 min, no notes).</div>
+
+<div class="pager">
+<a href="qb3.html" data-dir="prev">← Week 3 questions</a>
+<a href="qb4.html" data-dir="next">Week 4 questions →</a>
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz 1 Mock Test 1 (Weeks 1–4)</title>
+<link rel="stylesheet" href="style.css">
+<script>(function(){var t=localStorage.getItem("sc-theme");if(t==="dark"||(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-theme","dark");})();</script>
+<script src="app.js" defer></script>
+<script src="quiz.js" defer></script>
+</head>
+<body data-track>
+<div class="topnav"><span><a href="index.html">🐧 SC Prep</a> Q1 Mock 1</span></div>
+<div class="wrap">
+<h1>Quiz 1 — Mock Test 1</h1>
+<p><strong>Syllabus: Weeks 1–4 only</strong> (exactly like the real Quiz 1). Modelled on the
+15 Mar 2026 paper: same topics, same style, fresh numbers. 60 minutes, no notes, no terminal.
+MSQ = select ALL correct options (no partial marks).</p>
+<div id="quiz-root"></div>
+
+<script>
+window.QUIZ = {
+key: "mock-q1-1",
+minutes: 60,
+questions: [
+{type:"nat", marks:3, week:1,
+ q:"Consider:<pre><code>touch notes.md\nln notes.md notes_copy\nln -s notes.md notes_link\nln notes_copy notes_backup\nln -s notes_copy second_link</code></pre>How many inodes exist after these commands?",
+ ans:"3",
+ expl:"notes.md, notes_copy, notes_backup are hard links — ONE shared inode. Each symlink (notes_link, second_link) is its own small file with its own inode → 1 + 2 = 3."},
+
+{type:"msq", marks:3, week:1,
+ q:"<code>ls -la</code> shows:<pre><code>-rw-r--r-- 1 alice dev   1800 report.txt\n-rwxr----- 1 bob   dev   3200 compile.sh\n-r--r--r-- 1 carol staff  900 readme.md</code></pre>Which statements are true?",
+ opts:["The owner of <code>report.txt</code> can modify the file",
+       "A user not in group <code>dev</code> can execute <code>compile.sh</code>",
+       "A user in group <code>dev</code> can execute <code>compile.sh</code>",
+       "A user in group <code>dev</code> can read <code>report.txt</code>",
+       "Any user on the system can read <code>readme.md</code>"],
+ ans:[0,3,4],
+ expl:"report.txt: owner rw- → can modify ✔; group r → dev members read ✔. compile.sh: owner rwx, group r--, others --- → group can only READ (not execute!), others nothing. readme.md is r--r--r-- → world-readable ✔."},
+
+{type:"mcq", marks:3, week:1,
+ q:"After <code>chmod 641 secret.txt</code>, which is correct?",
+ opts:["Owner rw-, group r--, others --x",
+       "Owner rw-, group r-x, others --x",
+       "Owner rwx, group r--, others -w-",
+       "Owner r--, group rw-, others --x"],
+ ans:0,
+ expl:"6 = rw-, 4 = r--, 1 = --x. Read=4, write=2, execute=1; add per group of three."},
+
+{type:"msq", marks:3, week:4,
+ q:"Which statements about <code>grep</code> and <code>egrep</code> are correct?",
+ opts:["<code>egrep</code> supports alternation with <code>|</code>, plain <code>grep</code> (BRE) does not",
+       "<code>egrep</code> allows <code>+</code> and <code>?</code> as repetition operators, plain <code>grep</code> does not",
+       "<code>grep</code> and <code>egrep</code> behave identically",
+       "<code>egrep</code> is functionally equivalent to <code>grep -E</code>",
+       "Plain <code>grep</code> uses extended regular expressions by default"],
+ ans:[0,1,3],
+ expl:"BRE treats | + ? { } as literals unless backslash-escaped; ERE (egrep = grep -E) treats them as operators. So they differ, and grep's default engine is BASIC, not extended."},
+
+{type:"msq", marks:3, week:4,
+ q:"files.txt contains:<pre><code>invoice.txt\ninvoice1.txt\ninvoice_final.txt\ninvoice.txt.old\nInvoice.txt\nmyinvoice.txt\ninvoice\ninvoice2.doc\ninvoice-.txt</code></pre>Print all and only lines that START with <code>invoice</code> (lowercase) and END exactly with <code>.txt</code>:",
+ opts:["<code>grep \"^invoice.*\\.txt$\" files.txt</code>",
+       "<code>grep -w \"invoice.*txt\" files.txt</code>",
+       "<code>grep \"^invoice[^/]*\\.txt$\" files.txt</code>",
+       "<code>grep \"^invoice\\.txt$\" files.txt</code>"],
+ ans:[0,2],
+ expl:"Need BOTH anchors and an escaped dot. Option 1 and 3 match invoice.txt, invoice1.txt, invoice_final.txt, invoice-.txt and exclude Invoice.txt (capital), .old (end), myinvoice (start). -w has no anchors; ^invoice\\.txt$ matches only the single exact name."},
+
+{type:"mcq", marks:3, week:4,
+ q:"A directory has: <code>img_a1.png, img_1a.png, img_bb.png, img_c9.png, img_x10.png</code>. Count files named img_ + ONE lowercase letter + ONE digit + .png:",
+ opts:["<code>ls img_??.png | wc -l</code>",
+       "<code>ls img_[a-z0-9][a-z0-9].png | wc -l</code>",
+       "<code>ls img_[a-z][0-9].png | wc -l</code>",
+       "<code>ls img_[0-9][a-z].png | wc -l</code>"],
+ ans:2,
+ expl:"[a-z] then [0-9] in that order → img_a1.png and img_c9.png (2 files). ?? = ANY two chars (also img_1a, img_bb); mixed classes accept wrong order; [0-9][a-z] is reversed."},
+
+{type:"mcq", marks:3, week:2,
+ q:"What is the primary purpose of the SSH private key during authentication?",
+ opts:["It is sent to the server to verify the user",
+       "It encrypts all network traffic directly",
+       "The client uses it to prove its identity to the server without sending the key itself",
+       "It stores the server's host fingerprint"],
+ ans:2,
+ expl:"The private key signs a challenge; it NEVER leaves your machine. The public key sits on the server. Traffic encryption is by session keys; fingerprints live in known_hosts."},
+
+{type:"mcq", marks:3, week:2,
+ q:"Match vi commands: 1. <code>:q!</code> &nbsp;2. <code>:set number</code> &nbsp;3. <code>:x</code> &nbsp;4. <code>:!</code><br>A. run a terminal command &nbsp;B. save and quit &nbsp;C. display line numbers &nbsp;D. force exit without saving",
+ opts:["1-D, 2-C, 3-A, 4-B", "1-D, 2-C, 3-B, 4-A", "1-B, 2-C, 3-D, 4-A", "1-B, 2-C, 3-A, 4-D"],
+ ans:1,
+ expl:":q! discards changes and quits (D); :set number shows line numbers (C); :x = write & quit (B); :!cmd runs a shell command (A)."},
+
+{type:"mcq", marks:3, week:2,
+ q:"Match emacs (C-x = Ctrl+x, M-x = Alt+x): 1. <code>M-&lt;</code> &nbsp;2. <code>C-a</code> &nbsp;3. <code>M-&gt;</code> &nbsp;4. <code>C-e</code><br>A. end of current line &nbsp;B. end of file &nbsp;C. beginning of current line &nbsp;D. beginning of file",
+ opts:["1-C, 2-D, 3-A, 4-B", "1-D, 2-C, 3-B, 4-A", "1-D, 2-A, 3-B, 4-C", "1-B, 2-C, 3-D, 4-A"],
+ ans:1,
+ expl:"M-< / M-> = file start/end; C-a / C-e = line start/end. Alt pair = file, Ctrl pair = line."},
+
+{type:"mcq", marks:3, week:3,
+ q:"You want to run <code>run_test.sh</code> so that normal output OVERWRITES output.txt and error messages are APPENDED to errors.txt:",
+ opts:["<code>./run_test.sh &gt; output.txt 2&gt;&gt; errors.txt</code>",
+       "<code>./run_test.sh &gt;&gt; output.txt 2&gt; errors.txt</code>",
+       "<code>./run_test.sh &amp;&gt;&gt; output.txt errors.txt</code>",
+       "<code>./run_test.sh &gt; errors.txt 2&gt;&gt; output.txt</code>"],
+ ans:0,
+ expl:"&gt; overwrites stdout target; 2&gt;&gt; appends stderr target. Option 2 swaps the modes, option 4 swaps the files, &amp;&gt;&gt; merges both into one file."},
+
+{type:"mcq", marks:3, week:3,
+ q:"Run <code>build.sh</code>; if and only if it succeeds run <code>deploy.sh</code>; from deploy's output keep only lines containing SUCCESS; save them to deploy.log:",
+ opts:["<code>./build.sh &amp;&amp; ./deploy.sh | grep \"SUCCESS\" &gt; deploy.log</code>",
+       "<code>./build.sh | grep \"SUCCESS\" &amp;&amp; ./deploy.sh &gt; deploy.log</code>",
+       "<code>./build.sh &amp;&amp; ./deploy.sh &gt; deploy.log | grep \"SUCCESS\"</code>",
+       "<code>./build.sh || ./deploy.sh | grep \"SUCCESS\" &gt; deploy.log</code>"],
+ ans:0,
+ expl:"&& gates on build success; pipe filters deploy's stdout; &gt; saves the filtered lines. Option 3 redirects BEFORE grep (grep gets nothing); || runs deploy only on FAILURE."},
+
+{type:"mcq", marks:3, week:4,
+ q:"What does <code>grep -E '^[a-z0-9._]+@[a-z]+\\.[a-z]{2,4}$' users.txt</code> match?",
+ opts:["Any line containing an email address with lowercase letters only",
+       "Lines that consist of exactly a lowercase email ID (digits, dots, underscores allowed) with a 2–4 letter domain ending",
+       "Lines starting with lowercase letters and ending with a domain name",
+       "Any line that contains @ followed by a dot anywhere"],
+ ans:1,
+ expl:"^ and $ anchor the WHOLE line → the line must BE the email, not merely contain one. {2,4} bounds the TLD length."},
+
+{type:"mcq", marks:3, week:2,
+ q:"Match: 1. <code>ping</code> 2. <code>traceroute</code> 3. <code>nslookup</code> 4. <code>netstat</code><br>A. DNS lookup utility &nbsp;B. prints active network connections &nbsp;C. checks whether a remote machine is reachable &nbsp;D. shows hop-by-hop path to a remote machine",
+ opts:["1-A, 2-B, 3-C, 4-D", "1-D, 2-C, 3-B, 4-A", "1-C, 2-D, 3-A, 4-B", "1-C, 2-A, 3-D, 4-B"],
+ ans:2,
+ expl:"ping=reachability, traceroute=path, nslookup=DNS, netstat=connections/ports."},
+
+{type:"mcq", marks:3, week:3,
+ q:"Statement I: in <code>cmd1 &amp;&amp; cmd2</code>, cmd2 executes only if cmd1 exits successfully.<br>Statement II: in <code>cmd1 || cmd2</code>, cmd2 executes only if cmd1 exits with a failure status.",
+ opts:["Only Statement I is true","Only Statement II is true","Both are true","Both are false"],
+ ans:2,
+ expl:"&& = logical AND (needs exit code 0); || = logical OR / plan-B (fires on non-zero). Both statements are the definitions."},
+
+{type:"mcq", marks:4, week:3,
+ q:"Which command prints lines 6 to 13 (inclusive) of <code>longfile.txt</code>?",
+ opts:["<code>cat longfile.txt | head -6 | tail -13</code>",
+       "<code>cat longfile.txt | tail -13 | head -6</code>",
+       "<code>cat longfile.txt | head -13 | tail -8</code>",
+       "<code>cat longfile.txt | tail -8 | head -13</code>"],
+ ans:2,
+ expl:"head -13 keeps lines 1–13; tail -8 keeps the last 8 of those = lines 6–13. Count: 13−6+1 = 8."},
+
+{type:"mcq", marks:4, week:4,
+ q:"IPv4 classes: A = 1–126, loopback = 127, B = 128–191. What does<br><code>grep -E '^([1-9]|[1-9][0-9]|1[0-1][0-9]|12[0-6])\\.' ips.txt</code> filter?",
+ opts:["Only Class A addresses (first octet 1–126), excluding loopback",
+       "Class A and loopback addresses",
+       "Class A and Class B addresses",
+       "Only Class B addresses"],
+ ans:0,
+ expl:"Alternatives cover 1–9, 10–99, 100–119, 120–126 → exactly 1–126. 127 (loopback) can't match: 12[0-6] stops at 126 and 1[0-1][0-9] tops out at 119."},
+
+{type:"msq", marks:3, week:1,
+ q:"Structure: <code>/home/user</code> contains <code>Docs/</code> (with intro.md), <code>Work/Reports/report1.txt</code>, <code>Backup/</code>. You want to: (1) create directory <code>Guides</code> inside Docs, (2) create empty <code>linux.md</code> inside Docs/Guides, (3) create empty files report2.txt…report8.txt in Work/Reports. Which command sets do ALL of it correctly (run from /home/user)?",
+ opts:["<code>mkdir -p Docs/Guides<br>cd Docs<br>touch linux.md<br>cd ../Work/Reports<br>touch report{2..8}.txt</code>",
+       "<code>mkdir Docs/Guides<br>touch Docs/Guides/linux.md<br>touch Work/Reports/report{2..8}.txt</code>",
+       "<code>mkdir Docs/linux.md<br>touch Docs/Guides<br>touch Work/Reports/report2..report8.txt</code>",
+       "<code>mkdir Docs/Guides<br>touch Docs/Guides/linux.md<br>touch Work/Reports/{report2,report3,report4,report5,report6,report7,report8}.txt</code>"],
+ ans:[1,3],
+ expl:"Option 2 and 4 are equivalent (brace list = brace range). Option 1 fails step 2: after cd Docs, touch linux.md creates Docs/linux.md, NOT Docs/Guides/linux.md. Option 3 confuses mkdir/touch."},
+
+{type:"msq", marks:3, week:1,
+ q:"Same structure. Perform: (1) move report1.txt from Work/Reports to Backup, (2) delete the now-empty Reports directory, (3) list Backup. Which sets achieve all three?",
+ opts:["<code>mv Work/Reports/report1.txt Backup/<br>rmdir Work/Reports<br>ls Backup</code>",
+       "<code>mv Work/Reports/report1.txt Backup/<br>rm -rf Work/Reports<br>ls Backup</code>",
+       "<code>cp Work/Reports/report1.txt Backup/<br>rmdir Work/Reports<br>ls Backup</code>",
+       "<code>mv Work/Reports/report1.txt Backup/<br>rm Work/Reports<br>ls Backup</code>"],
+ ans:[0,1],
+ expl:"rmdir works on the emptied dir; rm -rf also removes it. cp isn't a move AND leaves Reports non-empty → rmdir fails. rm without -r can't delete a directory."},
+
+{type:"mcq", marks:3, week:2,
+ q:"greetings.txt contains three lines with the word Hello. Replace ALL occurrences of Hello with Namaste and save, in vi:",
+ opts:["<code>:s/Hello/Namaste/</code> then <code>:wq</code>",
+       "<code>:%s/Hello/Namaste/g</code> then <code>:wq</code>",
+       "<code>/Hello</code>, press R, type Namaste, <code>:q</code>",
+       "<code>gg dd iNamaste Esc :wq</code>"],
+ ans:1,
+ expl:"% = every line, g = every occurrence in each line. :s/ only fixes the first match on the current line; :q won't even save."},
+
+{type:"mcq", marks:3, week:3,
+ q:"You are debugging <code>deploy.sh</code>: show normal output on screen, save ONLY error messages to errors.txt:",
+ opts:["<code>./deploy.sh &gt; errors.txt</code>",
+       "<code>./deploy.sh &gt; /dev/null</code>",
+       "<code>./deploy.sh 2&gt; errors.txt</code>",
+       "<code>./deploy.sh &amp;&gt; errors.txt</code>"],
+ ans:2,
+ expl:"Redirect only fd 2 (stderr). Option 1 saves output not errors; option 4 sends BOTH to the file; option 2 throws output away."},
+
+{type:"mcq", marks:3, week:3,
+ q:"Combine intro.txt and summary.txt, sort all lines alphabetically, save to full_report.txt (overwrite):",
+ opts:["<code>cat intro.txt | cat summary.txt | sort &gt; full_report.txt</code>",
+       "<code>cat intro.txt summary.txt | sort &gt;&gt; full_report.txt</code>",
+       "<code>cat intro.txt &gt; full_report.txt &amp;&amp; cat summary.txt | sort</code>",
+       "<code>cat intro.txt summary.txt | sort &gt; full_report.txt</code>"],
+ ans:3,
+ expl:"cat takes BOTH files as arguments; sort orders the combined stream; &gt; overwrites. Option 1: the middle cat ignores its stdin when given a file arg → intro lost. Option 2 appends."},
+
+{type:"mcq", marks:3, week:4,
+ q:"What does <code>grep -E '^[A-Za-z]{2}[0-9]{3}$' codes.txt</code> match?",
+ opts:["Lines starting with 2 letters and containing 3 digits anywhere",
+       "Lines that consist of exactly 2 letters followed by exactly 3 digits",
+       "Lines ending with 3 digits",
+       "Any line with at least 2 letters and 3 digits"],
+ ans:1,
+ expl:"Both anchors present → whole line must match: 2 letters then 3 digits, nothing more."},
+
+{type:"msq", marks:3, week:4,
+ q:"ids.txt:<pre><code>ID: 402\nID: 88\nID: abc\nID: 7777\nID: 55B\nID: 903</code></pre>Select ALL commands that print exactly the lines where the ID is a 3-digit number:",
+ opts:["<code>egrep \"ID: [0-9]{3}$\" ids.txt</code>",
+       "<code>egrep \"ID: [0-9]{2,3}\" ids.txt</code>",
+       "<code>egrep \"ID: [0-9]{3,}\" ids.txt</code>",
+       "<code>grep \"^ID: [0-9][0-9][0-9]$\" ids.txt</code>"],
+ ans:[0,3],
+ expl:"Anchoring is everything: {3}$ and the fully anchored BRE both give 402 and 903 only. {2,3} also hits 88, 7777 ('77'), 55B ('55'); {3,} hits 7777."},
+
+{type:"nat", marks:3, week:3,
+ q:"None of these directories exist. How many directories does this create?<pre><code>mkdir box-{1..5} &amp;&amp; mkdir box-{6..7} || mkdir box-{8..9}</code></pre>",
+ ans:"7",
+ expl:"First mkdir creates 5 and succeeds → && creates 2 more (6,7), succeeds → || is skipped. 5+2 = 7."},
+
+{type:"nat", marks:4, week:4,
+ q:"ips.txt:<pre><code>9.1.2.3\n126.5.5.5\n127.0.0.1\n128.1.1.1\n99.99.99.99\n119.1.1.1\n120.6.7.8\n200.1.1.1</code></pre>Output of <code>grep -E '^([1-9]|[1-9][0-9]|1[0-1][0-9]|12[0-6])\\.' ips.txt | wc -l</code>?",
+ ans:"5",
+ expl:"Matches first octet 1–126: 9 ✔, 126 ✔, 127 ✘, 128 ✘, 99 ✔, 119 ✔, 120 ✔, 200 ✘ → 5 lines."},
+
+{type:"mcq", marks:3, week:2,
+ q:"Which command shows information about open network ports on your machine?",
+ opts:["<code>netstat</code>","<code>whois</code>","<code>wireshark</code>","<code>nslookup</code>"],
+ ans:0,
+ expl:"netstat lists connections and listening ports. whois = domain registration, wireshark = packet capture GUI, nslookup = DNS."},
+
+{type:"msq", marks:3, week:2,
+ q:"Which commands display the IP address and network interfaces of your Ubuntu system?",
+ opts:["<code>ping</code>","<code>ifconfig</code>","<code>netstat</code>","<code>ipconf</code>","<code>ip addr</code>"],
+ ans:[1,4],
+ expl:"ifconfig (net-tools) and ip addr (iproute2). ipconfig is Windows and 'ipconf' doesn't exist; ping tests reachability."},
+
+{type:"nat", marks:3, week:1,
+ q:"A file has permissions <code>-rwxr-x--x</code>. What is its octal (numeric) chmod value?",
+ ans:"751",
+ expl:"rwx = 7, r-x = 5, --x = 1 → 751."},
+
+{type:"mcq", marks:3, week:3,
+ q:"What does <code>ls /missing_dir ; echo A &amp;&amp; echo B</code> print (besides ls's error)?",
+ opts:["nothing","A only","A then B","B only"],
+ ans:2,
+ expl:"; ignores ls's failure → echo A runs and SUCCEEDS → && allows echo B. The && binds to echo A, not to ls."},
+
+{type:"mcq", marks:3, week:1,
+ q:"Which is true about <code>rmdir</code>?",
+ opts:["It deletes a directory and all its contents recursively",
+       "It deletes only EMPTY directories",
+       "It can delete regular files too",
+       "It is identical to rm -r"],
+ ans:1,
+ expl:"rmdir refuses non-empty directories ('Directory not empty'). rm -r deletes recursively; rm handles files."}
+]};
+</script>
+
+<div class="pager">
+<a href="qb4.html" data-dir="prev">← Week 4 QB</a>
+<a href="mock-q1-2.html" data-dir="next">Q1 Mock 2 →</a>
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 1 — Linux, the Terminal &amp; Your First Commands</title>
+<link rel="stylesheet" href="style.css">
+<script>(function(){var t=localStorage.getItem("sc-theme");if(t==="dark"||(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-theme","dark");})();</script>
+<script src="app.js" defer></script>
+</head>
+<body data-track>
+<div class="topnav"><span><a href="index.html">🐧 SC Prep</a> Week 1</span></div>
+<div class="wrap">
+
+<h1>Week 1 — Linux, the Terminal &amp; Your First Commands</h1>
+
+<p>You have never used Linux. Perfect — this page assumes exactly that. By the end you will
+know what Linux is, how to open a terminal, and the ~20 commands that Week 1 (and a big
+chunk of Quiz 1) is built on.</p>
+
+<h2>1. What is Linux and why a Virtual Machine?</h2>
+<p><strong>Linux</strong> is an operating system, like Windows — but free, open source, and the
+standard on servers. <strong>Ubuntu</strong> is the most popular beginner-friendly Linux
+"flavour" (distribution). This course recommends Ubuntu 20.04+.</p>
+<p>Your laptop runs Windows. To use Linux <em>without deleting Windows</em> you have options:</p>
+<table>
+<tr><th>Option</th><th>What it means</th></tr>
+<tr><td><strong>Virtual Machine (VM)</strong></td><td>A <em>simulated computer inside your computer</em>. Run Ubuntu in a window on Windows.</td></tr>
+<tr><td>Dual boot</td><td>Two OSes installed side by side; pick one at startup. Riskier, not needed.</td></tr>
+<tr><td>WSL</td><td>Windows Subsystem for Linux — a lightweight Linux inside Windows. Great for practice.</td></tr>
+</table>
+<p>To create a VM you need two things:</p>
+<ul>
+<li>An <strong>ISO image</strong> — an exact copy of the OS installation disc (download from ubuntu.com).</li>
+<li>A <strong>hypervisor</strong> (also called <strong>Virtual Machine Monitor, VMM</strong>) — software that creates and runs VMs by sharing your real RAM/CPU. Examples: <strong>Oracle VirtualBox</strong>, <strong>VMWare Workstation Player</strong>.</li>
+</ul>
+<p>Recommended: 20 GB free disk, 8 GB+ RAM.</p>
+<div class="viva">Exam question style: "A hypervisor is also known as ______" → <strong>Virtual Machine Monitor (VMM)</strong>. And "An ISO image is ______" → an exact copy of the OS.</div>
+
+<h2>2. The shell and the prompt</h2>
+<p>The <strong>terminal</strong> is the window; the <strong>shell</strong> is the program inside it
+that reads your commands and runs them. <strong>Bash</strong> is the default shell on Ubuntu.
+Other terminal emulators exist (GNOME Terminal, Konsole, xterm, guake).</p>
+<pre><code>username@hostname:~$</code></pre>
+<ul>
+<li><code>username</code> — who you are logged in as</li>
+<li><code>hostname</code> — the machine's name</li>
+<li><code>~</code> — your current location: <code>~</code> means your <strong>home directory</strong> (<code>/home/username</code>)</li>
+<li><code>$</code> — normal user (a <code>#</code> means root/superuser)</li>
+</ul>
+
+<h2>3. Your first commands</h2>
+<table>
+<tr><th>Command</th><th>What it does</th></tr>
+<tr><td><code>pwd</code></td><td><strong>P</strong>rint <strong>w</strong>orking <strong>d</strong>irectory — where am I? You start in your home directory.</td></tr>
+<tr><td><code>ls</code></td><td>List files and folders here</td></tr>
+<tr><td><code>clear</code></td><td>Clear the screen (shortcut <code>Ctrl+L</code>)</td></tr>
+<tr><td><code>ps</code></td><td>Show currently running processes (you'll see <code>bash</code> itself)</td></tr>
+<tr><td><code>uname</code></td><td>Name of the OS kernel; <code>uname -a</code> = all details (kernel version, architecture…)</td></tr>
+<tr><td><code>exit</code></td><td>Leave the shell (shortcut <code>Ctrl+D</code>)</td></tr>
+<tr><td><code>date</code></td><td>Date and time; <code>date -R</code> gives RFC 5322 format</td></tr>
+<tr><td><code>cal</code></td><td>Calendar of the current month</td></tr>
+<tr><td><code>free</code></td><td>Memory statistics; <code>free -h</code> = human-readable (MB/GB)</td></tr>
+<tr><td><code>groups</code></td><td>Groups your user belongs to</td></tr>
+<tr><td><code>file somefile</code></td><td>What type a file is (text, script, image…)</td></tr>
+<tr><td><code>man command</code></td><td>The <strong>man</strong>ual page of any command. Press <code>q</code> to quit.</td></tr>
+</table>
+
+<h3>Anatomy of a command</h3>
+<pre><code>ls   -l   /home
+│    │    └── argument (what to act on)
+│    └── option / flag (changes behaviour)
+└── the command</code></pre>
+<ul>
+<li>Options can be short (<code>-a</code>) or long (<code>--all</code>). <code>ls -a</code> ≡ <code>ls --all</code>.</li>
+<li>Flags can be combined: <code>ls -a -l</code> ≡ <code>ls -al</code> ≡ <code>ls -la</code>.</li>
+<li>Order of options doesn't matter: <code>ls -ld dir</code> ≡ <code>ls dir -ld</code>.</li>
+</ul>
+
+<h3>man page sections (asked in exams!)</h3>
+<table>
+<tr><th>Section</th><th>Contains</th></tr>
+<tr><td>NAME</td><td>Name of the command</td></tr>
+<tr><td>SYNOPSIS</td><td>General usage / parameters</td></tr>
+<tr><td>DESCRIPTION</td><td>What the command does</td></tr>
+<tr><td>OPTIONS</td><td>All flags explained</td></tr>
+<tr><td>SEE ALSO</td><td>Related commands</td></tr>
+<tr><td>BUGS</td><td>Known issues</td></tr>
+<tr><td>EXAMPLES</td><td>Usage examples</td></tr>
+<tr><td>AUTHORS</td><td>Who wrote it</td></tr>
+</table>
+
+<h2>4. The Linux filesystem tree</h2>
+<p>Everything starts at <code>/</code> — the <strong>root</strong> directory. Some standard folders:</p>
+<table>
+<tr><th>Folder</th><th>Holds</th></tr>
+<tr><td><code>/bin</code>, <code>/sbin</code></td><td>Essential programs (binaries). These are <em>symbolic links</em> on modern Ubuntu.</td></tr>
+<tr><td><code>/etc</code></td><td><strong>Host-specific system configuration files</strong></td></tr>
+<tr><td><code>/home</code></td><td>Every user's personal folder, e.g. <code>/home/priya</code></td></tr>
+<tr><td><code>/root</code></td><td>Home of the root (admin) user</td></tr>
+<tr><td><code>/tmp</code></td><td>Temporary files</td></tr>
+<tr><td><code>/var</code></td><td>Variable data — logs live in <code>/var/log</code></td></tr>
+<tr><td><code>/dev</code></td><td>Device files</td></tr>
+<tr><td><code>/usr</code></td><td>User programs, libraries, docs</td></tr>
+</table>
+
+<h3>Moving around with <code>cd</code></h3>
+<table>
+<tr><th>Command</th><th>Takes you…</th></tr>
+<tr><td><code>cd folder</code></td><td>into <code>folder</code></td></tr>
+<tr><td><code>cd</code></td><td>home (no argument = home directory)</td></tr>
+<tr><td><code>cd ~</code></td><td>home</td></tr>
+<tr><td><code>cd ..</code></td><td>up to the parent directory</td></tr>
+<tr><td><code>cd .</code></td><td>nowhere — <code>.</code> is the current directory</td></tr>
+<tr><td><code>cd /</code></td><td>to the root directory</td></tr>
+<tr><td><code>cd -</code></td><td>back to the <em>previous</em> directory you were in</td></tr>
+</table>
+<ul>
+<li>An <strong>absolute path</strong> starts with <code>/</code> : <code>/home/priya/notes.txt</code></li>
+<li>A <strong>relative path</strong> starts from where you are: <code>notes.txt</code>, <code>../pics</code></li>
+</ul>
+<div class="viva">Two classic nuances: (1) multiple slashes are the same as one — <code>cd usr//////bin</code> works like <code>cd usr/bin</code>. (2) the root directory is its own parent — <code>cd ..</code> at <code>/</code> keeps you at <code>/</code>.</div>
+
+<h2>5. Reading <code>ls -l</code> like a pro (guaranteed marks)</h2>
+<pre><code>drwxr-xr-x  5 ckg  ckg  12288 Nov 25 10:00 Documents
+-rw-r--r--  1 ckg  staff  1800 Nov 20 09:12 report.txt
+│└┬┘└┬┘└┬┘  │  │    │      │        │          └ name
+││  │  │    │  │    │      │        └ last-modified time
+││  │  │    │  │    │      └ size in bytes
+││  │  │    │  │    └ group
+││  │  │    │  └ owner (user)
+││  │  │    └ number of hard links
+││  │  └ permissions for others
+││  └ permissions for group
+│└ permissions for owner (user)
+└ file type</code></pre>
+
+<h3>File type — the first character</h3>
+<table>
+<tr><th>Char</th><th>Type</th></tr>
+<tr><td><code>-</code></td><td>Regular file (text, script, image, binary…)</td></tr>
+<tr><td><code>d</code></td><td>Directory</td></tr>
+<tr><td><code>l</code></td><td>Symbolic link (a pointer to another file)</td></tr>
+<tr><td><code>c</code></td><td>Character device file</td></tr>
+<tr><td><code>b</code></td><td>Block device file</td></tr>
+<tr><td><code>s</code></td><td>Socket file</td></tr>
+<tr><td><code>p</code></td><td>Named pipe</td></tr>
+</table>
+
+<h3>Permissions — r, w, x</h3>
+<p>The 9 characters after the type are three groups of three: <strong>user (owner), group,
+others</strong>. Each group can have <code>r</code>ead, <code>w</code>rite,
+e<code>x</code>ecute — or <code>-</code> (not allowed).</p>
+<p>Convert each group to a number: r=4, w=2, x=1, add them up:</p>
+<table>
+<tr><th>Number</th><th>Permissions</th><th>Meaning</th></tr>
+<tr><td>7</td><td>rwx</td><td>read + write + execute</td></tr>
+<tr><td>6</td><td>rw-</td><td>read + write</td></tr>
+<tr><td>5</td><td>r-x</td><td>read + execute</td></tr>
+<tr><td>4</td><td>r--</td><td>read only</td></tr>
+<tr><td>1</td><td>--x</td><td>execute only</td></tr>
+<tr><td>0</td><td>---</td><td>nothing</td></tr>
+</table>
+<pre><code># owner: rwx(7), group: r-x(5), others: r--(4)
+chmod 754 myfile.sh
+
+# symbolic form also works:
+chmod u+x script.sh     # add execute for user
+chmod g-w notes.txt     # remove write from group
+chmod o=r notes.txt     # others: exactly read
+chmod a+r notes.txt     # a = all three (u,g,o)</code></pre>
+<div class="viva"><code>chmod 554</code> → owner r-x, group r-x, others r-- → "owner can read and execute, group can read and execute, others can only read". This exact question appeared in a real Quiz 1.</div>
+<p><strong>For directories</strong> the meanings shift: <code>r</code> = list contents,
+<code>x</code> = enter it (<code>cd</code> into it), <code>w</code> = create/delete files inside.
+To <code>cd</code> into a directory you need <code>x</code>; to <code>ls</code> it you need <code>r</code>.</p>
+
+<h3>inodes and links</h3>
+<ul>
+<li>An <strong>inode</strong> is the data structure that stores a file's metadata (owner, permissions, location on disk). Every file has an inode number — see it with <code>ls -i</code>.</li>
+<li><code>ln original hardlink</code> creates a <strong>hard link</strong> — a second name for the <em>same inode</em>. Deleting one name doesn't delete the data while another name remains.</li>
+<li><code>ln -s original symlink</code> creates a <strong>symbolic (soft) link</strong> — a small separate file (own inode!) that <em>points to a path</em>. If the original is deleted the symlink dangles (broken).</li>
+</ul>
+<pre><code>touch data.txt
+ln data.txt hard_data       # same inode as data.txt
+ln -s data.txt soft_data    # NEW inode, points to "data.txt"</code></pre>
+<div class="viva">Count the inodes! <code>touch p.doc; ln p.doc c1; ln -s p.doc s1; ln c1 c2</code> → p.doc, c1, c2 all share <strong>one</strong> inode; the symlink s1 has its own → total <strong>2 inodes</strong>. Real Quiz 1 numeric question.</div>
+
+<h2>6. Useful <code>ls</code> flags (memorise)</h2>
+<table>
+<tr><th>Flag</th><th>Effect</th></tr>
+<tr><td><code>-a</code></td><td>show all files including hidden ones (names starting with <code>.</code>)</td></tr>
+<tr><td><code>-l</code></td><td>long listing format</td></tr>
+<tr><td><code>-i</code></td><td>show inode numbers</td></tr>
+<tr><td><code>-s</code></td><td>show blocks occupied</td></tr>
+<tr><td><code>-1</code></td><td>one file per line</td></tr>
+<tr><td><code>-R</code></td><td>recursive — include all subdirectories</td></tr>
+<tr><td><code>-d</code></td><td>show the directory itself, not its contents (<code>ls -ld folder</code>)</td></tr>
+</table>
+
+<h2>7. touch, mkdir and friends</h2>
+<table>
+<tr><th>Command</th><th>Does</th></tr>
+<tr><td><code>touch f.txt</code></td><td>Create empty file if missing; otherwise just <strong>update its timestamp</strong></td></tr>
+<tr><td><code>mkdir dir</code></td><td>Create a directory</td></tr>
+<tr><td><code>mkdir -p a/b/c</code></td><td>Create nested path, making <strong>p</strong>arents as needed (no error if exists)</td></tr>
+<tr><td><code>cp src dst</code></td><td>Copy file; <code>cp -r</code> copies folders recursively</td></tr>
+<tr><td><code>mv src dst</code></td><td>Move OR rename</td></tr>
+<tr><td><code>rm f</code></td><td>Delete a file. <code>rm</code> alone <strong>cannot delete a directory</strong></td></tr>
+<tr><td><code>rm -r dir</code></td><td>Delete directory recursively; <code>-f</code> forces without asking</td></tr>
+<tr><td><code>rmdir dir</code></td><td>Delete a directory <strong>only if it is empty</strong></td></tr>
+</table>
+<div class="viva"><code>rmdir</code> vs <code>rm -r</code> is a favourite MSQ: <code>rmdir Work/Reports</code> fails unless Reports is empty; <code>rm Work/Reports</code> (no -r) always fails on a directory; <code>rm -rf</code> deletes anything.</div>
+
+<h2>8. Aliases</h2>
+<pre><code>alias ll='ls -al'    # create shortcut
+alias                # list all current aliases
+unalias ll           # remove it</code></pre>
+<p><code>ll</code> is commonly predefined as <code>ls -la</code>. Also handy:
+<code>which cmd</code> shows where a command lives; <code>whatis cmd</code> gives a one-line
+description; <code>apropos keyword</code> (≡ <code>man -k keyword</code>) finds commands by
+keyword; <code>type cmd</code> tells if it's an alias/builtin/file.</p>
+
+<h2>Check yourself</h2>
+<div class="qa"><p class="q">You are at <code>/home/user/docs</code>. Where does <code>cd ../..</code> take you?</p>
+<p class="a"><code>..</code> = parent. Two levels up: <code>/home/user/docs</code> → <code>/home/user</code> → <code>/home</code>.</p></div>
+<div class="qa"><p class="q">What does <code>chmod 640 notes.txt</code> allow?</p>
+<p class="a">6 = rw- (owner reads+writes), 4 = r-- (group reads), 0 = --- (others nothing).</p></div>
+<div class="qa"><p class="q"><code>touch a.txt; ln -s a.txt b.txt; rm a.txt; cat b.txt</code> — what happens?</p>
+<p class="a">Error: <code>b.txt</code> is a symlink pointing to a now-deleted path — a <em>dangling link</em>. (A hard link would still show the content.)</p></div>
+<div class="qa"><p class="q">Which command shows hidden files?</p>
+<p class="a"><code>ls -a</code>. Hidden files simply have names starting with a dot, like <code>.bashrc</code>.</p></div>
+<div class="qa"><p class="q">How do you see the manual for <code>ls</code>, and which section lists its flags?</p>
+<p class="a"><code>man ls</code>; flags are documented in the OPTIONS section.</p></div>
+
+<div class="tip">Next: continue to the <a href="qb1.html">Week 1 question bank</a> to drill this
+with real exam-style questions, then move on to Week 2.</div>
+
+<div class="pager">
+<a href="index.html" data-dir="prev">← Home</a>
+<a href="qb1.html" data-dir="next">Week 1 questions →</a>
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 11 Question Bank — with explained answers</title>
+<link rel="stylesheet" href="style.css">
+<script>(function(){var t=localStorage.getItem("sc-theme");if(t==="dark"||(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-theme","dark");})();</script>
+<script src="app.js" defer></script>
+</head>
+<body data-track>
+<div class="topnav"><span><a href="index.html">🐧 SC Prep</a> Week 11 QB</span></div>
+<div class="wrap">
+
+<h1>Week 11 Question Bank — Storage</h1>
+
+<div class="qa"><p class="q">1. What problem does LVM solve?</p>
+<p class="a">It pools multiple physical disks into resizable <em>logical volumes</em> — decouples "the disks you bought" from "the volumes the OS sees". Tooling: lvm2.</p></div>
+
+<div class="qa"><p class="q">2. RAID 0 vs RAID 1 in one line each?</p>
+<p class="a">RAID 0 = striping: capacity+speed, zero redundancy (one failure kills all). RAID 1 = mirroring: every disk holds a full copy — half the capacity, survives failures.</p></div>
+
+<div class="qa"><p class="q">3. RAID 5: minimum disks, failures survived, usable capacity?</p>
+<p class="a">≥3 disks, survives 1 failure, capacity = (n−1) disks (one disk's worth of distributed parity). RAID 6: double parity, survives 2, (n−2).</p></div>
+
+<div class="qa"><p class="q">4. (NAT-style) 4 × 8 TB disks in RAID 5 — usable TB? In RAID 1 (two mirrored pairs is RAID 10, but pure RAID 1 across 4)?</p>
+<p class="a">RAID 5: (4−1)×8 = 24 TB. RAID 1 (all mirrors of one set): 8 TB.</p></div>
+
+<div class="qa"><p class="q">5. What is a hot spare? What does a RAID controller do?</p>
+<p class="a">Hot spare: an idle disk that automatically replaces a failed one; the array rebuilds onto it. Controller (hardware PCI card or software) manages the disks and presents one logical volume.</p></div>
+
+<div class="qa"><p class="q">6. Why is RAID not a backup?</p>
+<p class="a">RAID protects against disk FAILURE, not mistakes: deletions, ransomware, corruption replicate instantly to all disks. Backups are separate copies over time (e.g. timestamped tarballs).</p></div>
+
+<div class="qa"><p class="q">7. Free space on all mounted filesystems vs size of one folder?</p>
+<p class="a"><code>df -h</code> vs <code>du -sh folder</code>.</p></div>
+
+<div class="qa"><p class="q">8. Attach partition /dev/sdb1 at /mnt/data and later detach?</p>
+<p class="a"><code>sudo mount /dev/sdb1 /mnt/data</code> … <code>sudo umount /mnt/data</code> (note: umount, no n after u!).</p></div>
+
+<div class="qa"><p class="q">9. (Real ET, MSQ) Detect tampering of /etc/ssh/sshd_config given backup sshd_config.bak and stored SHA256 hash original_hash.txt. Which help?<br>A. <code>sha256sum /etc/ssh/sshd_config &gt; new_hash.txt &amp;&amp; diff new_hash.txt original_hash.txt</code><br>B. <code>cmp /etc/ssh/sshd_config sshd_config.bak</code><br>C. <code>stat /etc/ssh/sshd_config</code><br>D. <code>sha256sum -c original_hash.txt</code><br>E. <code>md5sum /etc/ssh/sshd_config &gt; /dev/null</code></p>
+<p class="a"><strong>A, B, D.</strong> A compares fresh hash vs stored; B compares byte-by-byte with the backup; D verifies against a hash list. C only shows metadata (timestamps can be faked / don't prove content); E throws the hash away.</p></div>
+
+<div class="qa"><p class="q">10. diff vs cmp?</p>
+<p class="a">diff shows line-level differences of text files; cmp reports the first differing byte (good for binaries). Exit code 0 = identical for both — usable in if conditions.</p></div>
+
+<div class="pager">
+<a href="w11.html" data-dir="prev">← Week 11 lesson</a>
+<a href="mock-et-1.html" data-dir="next">End Term Mock 1 →</a>
+</div>
+</div>
+</body>
+</html>

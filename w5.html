@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 5 — Shell Variables &amp; Parameter Expansion</title>
+<link rel="stylesheet" href="style.css">
+<script>(function(){var t=localStorage.getItem("sc-theme");if(t==="dark"||(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-theme","dark");})();</script>
+<script src="app.js" defer></script>
+</head>
+<body data-track>
+<div class="topnav"><span><a href="index.html">🐧 SC Prep</a> Week 5</span></div>
+<div class="wrap">
+
+<h1>Week 5 — Shell Variables &amp; Parameter Expansion</h1>
+
+<p>From here the course turns into "little programs". Week 5 is about variables: creating,
+exporting, testing, slicing, and the <code>${...}</code> tricks that show up in every End Term.</p>
+
+<h2>1. echo and quoting</h2>
+<pre><code>echo hello     world      # → hello world (shell eats extra spaces)
+echo "hello     world"    # → keeps the spaces
+echo "$USER"              # double quotes: variable IS expanded
+echo '$USER'              # single quotes: printed literally → $USER
+echo "User is \$USER"     # backslash escapes the $ → User is $USER
+echo -n "no newline"      # -n : no trailing newline
+echo -e "a\nb"            # -e : interpret \n, \t escapes → two lines</code></pre>
+<div class="viva">Double vs single quotes is a guaranteed question. Double = expand
+variables; single = literal; backslash = escape one character.</div>
+
+<h2>2. Common and special variables</h2>
+<table>
+<tr><th>Variable</th><th>Holds</th></tr>
+<tr><td><code>$USER</code>, <code>$HOME</code>, <code>$HOSTNAME</code>, <code>$PWD</code></td><td>login name, home dir, machine name, current dir</td></tr>
+<tr><td><code>$PATH</code></td><td>colon-separated list of folders searched for commands — order matters, first hit wins</td></tr>
+<tr><td><code>$0</code></td><td>name of the shell / script</td></tr>
+<tr><td><code>$$</code></td><td>PID of the current shell</td></tr>
+<tr><td><code>$?</code></td><td>exit code of the previous command (0 = success)</td></tr>
+<tr><td><code>$-</code></td><td>current shell flags (himBHs)</td></tr>
+<tr><td><code>$#</code>, <code>$1</code>…, <code>$@</code>, <code>$*</code></td><td>script arguments (Week 6)</td></tr>
+</table>
+<p><strong>Exit codes to memorise:</strong> 0 success · 1 general failure · 2 misuse ·
+126 cannot execute · 127 command not found · 130 killed by Ctrl+C · 137 killed by kill -9.</p>
+<p>See all environment variables with <code>printenv</code> or <code>env</code>;
+one variable with <code>printenv HOME</code>. Bypass an alias with a backslash: <code>\ls</code>.</p>
+
+<h2>3. Creating, exporting, removing</h2>
+<pre><code>myvar="hello"             # NO spaces around =
+echo $myvar               # hello
+echo ${myvar}             # hello (braces recommended)
+echo "${myvar}_txt"       # hello_txt  ← without braces $myvar_txt looks up var "myvar_txt"!
+
+export myvar              # make it visible to child shells (subshells)
+export othervar="hi"      # create + export in one line
+
+unset myvar               # delete the variable
+myvar=                    # keep variable, empty value</code></pre>
+<ul>
+<li>Un-exported variables are <strong>not</strong> visible in child shells.</li>
+<li>Changing an exported variable <em>inside</em> a subshell does <strong>not</strong> change the parent's copy.</li>
+<li>Capture command output: <code>today=$(date)</code> or legacy backticks <code>today=`date`</code>.</li>
+</ul>
+
+<h2>4. Testing whether a variable is set</h2>
+<pre><code>[[ -v myvar ]]; echo $?    # 0 → set, 1 → not set
+[[ -z ${myvar+x} ]]; echo $?   # 0 → NOT set, 1 → set (opposite)</code></pre>
+
+<h2>5. Parameter expansion — the ${} zoo (ET favourite)</h2>
+<table>
+<tr><th>Syntax</th><th>Means</th></tr>
+<tr><td><code>${var:-default}</code></td><td>use "default" if var unset/empty — var itself <strong>unchanged</strong></td></tr>
+<tr><td><code>${var:=default}</code></td><td>use "default" AND <strong>assign</strong> it to var</td></tr>
+<tr><td><code>${var:+word}</code></td><td>if var IS set, give "word" (else empty)</td></tr>
+<tr><td><code>${var:?msg}</code></td><td>if unset → print error msg and exit script</td></tr>
+<tr><td><code>${#var}</code></td><td><strong>length</strong> of the value</td></tr>
+<tr><td><code>${var:2:3}</code></td><td>substring: skip 2 chars, take 3 (0-indexed)</td></tr>
+<tr><td><code>${var:2}</code></td><td>substring from index 2 to end</td></tr>
+<tr><td><code>${var: -3}</code></td><td>last 3 chars (NOTE the space before −)</td></tr>
+<tr><td><code>${var#pat}</code> / <code>${var##pat}</code></td><td>remove shortest / longest match of pat from <strong>front</strong></td></tr>
+<tr><td><code>${var%pat}</code> / <code>${var%%pat}</code></td><td>remove shortest / longest match from <strong>end</strong></td></tr>
+<tr><td><code>${var/p/s}</code> / <code>${var//p/s}</code></td><td>replace first / ALL occurrences of p with s</td></tr>
+<tr><td><code>${var/#p/s}</code> / <code>${var/%p/s}</code></td><td>replace p only at start / only at end</td></tr>
+<tr><td><code>${var,}</code> <code>${var,,}</code></td><td>first char / all chars → lowercase</td></tr>
+<tr><td><code>${var^}</code> <code>${var^^}</code></td><td>first char / all chars → UPPERCASE</td></tr>
+<tr><td><code>${!H*}</code></td><td>names of all variables starting with H</td></tr>
+</table>
+<pre><code>f="report.backup.txt"
+echo ${f#*.}      # backup.txt   (shortest front match of *. removed)
+echo ${f##*.}     # txt          (longest front match removed → extension!)
+echo ${f%.*}      # report.backup (shortest end match removed → strip extension)
+echo ${f%%.*}     # report        (longest end match removed)</code></pre>
+<div class="viva"># is on the LEFT of $ on your keyboard's mental map: # trims the FRONT
+(left), % trims the END (right). Double symbol = greedy (longest). This one table is worth
+5-10 ET marks.</div>
+
+<h2>6. declare — typed variables</h2>
+<pre><code>declare -i num      # integers only (bad assignment becomes 0)
+declare -l low      # value auto-lowercased
+declare -u up       # value auto-UPPERCASED
+declare -r pi=3.14  # read-only (cannot change or unset)
+declare +i num      # switch the restriction OFF</code></pre>
+
+<h2>7. Arrays (bash)</h2>
+<pre><code>arr=(alpha beta gamma)
+echo ${arr[0]}        # alpha
+echo ${arr[@]}        # all elements
+echo ${#arr[@]}       # number of elements → 3
+echo ${#arr[1]}       # length of element 1 → 4 (beta)
+arr[3]="delta"        # append by index
+arr+=("epsilon")      # append
+unset arr[1]          # remove one element (indexes keep gaps!)
+echo ${!arr[@]}       # list of indexes</code></pre>
+
+<h2>Check yourself</h2>
+<div class="qa"><p class="q"><code>unset v; echo ${v:-A}; echo $v</code> prints?</p>
+<p class="a">A, then an empty line — <code>:-</code> substitutes for display but never assigns.</p></div>
+<div class="qa"><p class="q"><code>unset v; echo ${v:=A}; echo $v</code> prints?</p>
+<p class="a">A then A — <code>:=</code> assigns the default to v.</p></div>
+<div class="qa"><p class="q">v="banana"; what is <code>${v:1:3}</code>?</p>
+<p class="a"><code>ana</code> — start at index 1 (a), take 3 characters.</p></div>
+<div class="qa"><p class="q">f="a.tar.gz"; what are <code>${f#*.}</code> and <code>${f##*.}</code>?</p>
+<p class="a"><code>tar.gz</code> (shortest front trim) and <code>gz</code> (longest front trim).</p></div>
+<div class="qa"><p class="q">Why does <code>echo "$var_file"</code> fail when you meant $var + "_file"?</p>
+<p class="a">Underscore is valid in names, so bash looks up variable <code>var_file</code>. Fix: <code>${var}_file</code>.</p></div>
+
+<div class="pager">
+<a href="qb4.html" data-dir="prev">← Week 4 questions</a>
+<a href="qb5.html" data-dir="next">Week 5 questions →</a>
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 10 Question Bank — with explained answers</title>
+<link rel="stylesheet" href="style.css">
+<script>(function(){var t=localStorage.getItem("sc-theme");if(t==="dark"||(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-theme","dark");})();</script>
+<script src="app.js" defer></script>
+</head>
+<body data-track>
+<div class="topnav"><span><a href="index.html">🐧 SC Prep</a> Week 10 QB</span></div>
+<div class="wrap">
+
+<h1>Week 10 Question Bank — git, Hardware, Prompts</h1>
+
+<div class="qa"><p class="q">1. Centralised vs distributed version control — and which is git?</p>
+<p class="a">Centralised (SVN): one master server holds the official history; server down = work stops. Distributed (git): every clone is a full repository; remotes only synchronise. Master server dying loses nothing in git.</p></div>
+
+<div class="qa"><p class="q">2. Order these into a first commit: git commit / git init / git add?</p>
+<p class="a"><code>git init</code> → <code>git add .</code> (stage) → <code>git commit -m "msg"</code> (record). Then git push to upload if a remote exists.</p></div>
+
+<div class="qa"><p class="q">3. git pull vs git clone?</p>
+<p class="a">clone copies a whole remote repo the first time; pull updates an EXISTING clone (fetch + merge).</p></div>
+
+<div class="qa"><p class="q">4. Why 2FA and personal access tokens on GitHub?</p>
+<p class="a">2FA: password alone is not enough — a second factor blocks stolen-password logins. Tokens: per-purpose credentials (e.g. repo-only) that can be REVOKED individually — safer than your account password in scripts.</p></div>
+
+<div class="qa"><p class="q">5. (Real ET) Makefile: <code>all: compile link</code>; compile: gcc -c main.c; link: gcc main.o -o app. main.c updated, main.o exists, no files named "compile"/"link". Run make — what happens?</p>
+<p class="a"><strong>Both compile and link run.</strong> Targets "compile" and "link" don't exist as files, so make always considers them out of date; all depends on both. (make rebuilds a target when it's missing or older than dependencies.)</p></div>
+
+<div class="qa"><p class="q">6. Which command shows CPU details? RAM modules? Storage devices? PCIe devices?</p>
+<p class="a"><code>cat /proc/cpuinfo</code> · <code>sudo dmidecode --type memory</code> · <code>lsblk</code> (or cat /proc/partitions) · <code>lspci</code>.</p></div>
+
+<div class="qa"><p class="q">7. Battery status and disk speed benchmark?</p>
+<p class="a"><code>upower -e</code> then <code>upower -i &lt;battery path&gt;</code>; disk: <code>sudo hdparm -Tt /dev/sda</code>. Live disk stats: <code>iostat -dx /dev/sda</code>.</p></div>
+
+<div class="qa"><p class="q">8. (Real ET) user iitm, host linuxbox, cwd /home/iitm/projects, <code>export PS1="[\u@\h \w]$ "</code> — the prompt?</p>
+<p class="a"><strong>[iitm@linuxbox /home/iitm/projects]$</strong> (with \w and cwd under home, bash would show ~/projects; the exam's options showed the full path variant — pick the one substituting u=user, h=host, w=cwd). Never the literal "[\u@\h \w]$".</p></div>
+
+<div class="qa"><p class="q">9. PS1 PS2 PS3 PS4 — match to: select-loop prompt, primary, trace prefix, continuation.</p>
+<p class="a">PS1 primary ($), PS2 continuation (&gt;), PS3 select menus (#?), PS4 set -x trace prefix (+).</p></div>
+
+<div class="qa"><p class="q">10. \u \h \w \W \$ in PS1?</p>
+<p class="a">username · hostname · full cwd (~ for home) · basename of cwd · $ (or # if root).</p></div>
+
+<div class="qa"><p class="q">11. You broke your prompt experimenting. Fastest restore?</p>
+<p class="a"><code>source ~/.bashrc</code> — reloads the config that defines the default PS1.</p></div>
+
+<div class="qa"><p class="q">12. Python's prompts — where do they live?</p>
+<p class="a"><code>sys.ps1</code> (&gt;&gt;&gt;) and <code>sys.ps2</code> (…), changeable via the sys module; a class with __str__ gives a dynamic prompt.</p></div>
+
+<div class="pager">
+<a href="w10.html" data-dir="prev">← Week 10 lesson</a>
+<a href="w11.html" data-dir="next">Week 11 lesson →</a>
+</div>
+</div>
+</body>
+</html>

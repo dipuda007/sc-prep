@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 9 Question Bank — with explained answers</title>
+<link rel="stylesheet" href="style.css">
+<script>(function(){var t=localStorage.getItem("sc-theme");if(t==="dark"||(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-theme","dark");})();</script>
+<script src="app.js" defer></script>
+</head>
+<body data-track>
+<div class="topnav"><span><a href="index.html">🐧 SC Prep</a> Week 9 QB</span></div>
+<div class="wrap">
+
+<h1>Week 9 Question Bank — awk</h1>
+
+<div class="qa"><p class="q">1. (Real ET) log.txt: 192.168.0.1 GET / 192.168.0.2 GET / 192.168.0.1 POST / 192.168.0.3 GET / 192.168.0.1 PUT / 192.168.0.2 GET. Output of<br><code>awk '{count[$1]++} END{for (ip in count) if (count[ip] &gt; 2) print ip, count[ip]}' log.txt</code>?</p>
+<p class="a"><strong>192.168.0.1 3</strong> only. Counts: .1→3, .2→2, .3→1. Condition is STRICTLY greater than 2, so the pair (.2) is excluded.</p></div>
+
+<div class="qa"><p class="q">2. (Real ET) file.txt: apple/banana/apple/orange/banana. <code>awk '{lines[$0]++} END{for (l in lines) if (lines[l]&gt;1) print l, lines[l]}'</code>?</p>
+<p class="a"><strong>apple 2 and banana 2</strong> (order may vary — awk arrays are unordered). orange has count 1 → filtered out.</p></div>
+
+<div class="qa"><p class="q">3. (Real ET, MSQ) sales.txt "Alice 200 / Bob 150 / Alice 300 / Charlie 400 / Bob 100": total per person, sorted descending?</p>
+<p class="a"><code>awk '{sum[$1]+=$2} END{for (k in sum) print k, sum[k]}' sales.txt | sort -k2 -nr</code>. Equivalent with arr instead of sum, or <code>sort -rnk2</code>. sort -k1|uniq -c and cut|uniq -c count OCCURRENCES, not totals — wrong.</p></div>
+
+<div class="qa"><p class="q">4. (Real ET) <code>awk 'BEGIN{RS=""; FS="\n"} {print $1}' file.txt</code> prints?</p>
+<p class="a"><strong>The first line of each paragraph.</strong> RS="" = paragraph mode (records split on blank lines); FS="\n" makes each LINE a field; $1 = first line of the paragraph.</p></div>
+
+<div class="qa"><p class="q">5. (Real ET, NAT) file: "a a a / b b / c c c c". <code>awk '{print NF}' file | paste -sd+ - | bc</code>?</p>
+<p class="a"><strong>9.</strong> NF per line = 3, 2, 4 → paste -sd+ joins into 3+2+4 → bc evaluates 9.</p></div>
+
+<div class="qa"><p class="q">6. NR vs FNR vs NF — and what is $NF?</p>
+<p class="a">NR = current record number across ALL input files. FNR = record number within the CURRENT file (resets per file). NF = number of fields in this record. $NF = the LAST field's value ($( NF-1) second-last).</p></div>
+
+<div class="qa"><p class="q">7. Print usernames (field 1) from /etc/passwd?</p>
+<p class="a"><code>awk -F: '{print $1}' /etc/passwd</code> — -F sets the field separator; equivalently BEGIN{FS=":"}.</p></div>
+
+<div class="qa"><p class="q">8. Print lines of data.txt where column 3 exceeds 100, showing only column 1?</p>
+<p class="a"><code>awk '$3 &gt; 100 {print $1}' data.txt</code> — pattern is a numeric comparison, action prints field 1.</p></div>
+
+<div class="qa"><p class="q">9. When do BEGIN and END blocks run? Two BEGIN blocks?</p>
+<p class="a">BEGIN before any input (setup: FS, headers), END after the last record (totals). Multiple BEGIN/END blocks run in the order written.</p></div>
+
+<div class="qa"><p class="q">10. Sum column 2 of a file — classic one-liner?</p>
+<p class="a"><code>awk '{s += $2} END {print s}' file</code>.</p></div>
+
+<div class="qa"><p class="q">11. Field-1-anchored regex: print records whose FIRST field is purely digits?</p>
+<p class="a"><code>awk '$1 ~ /^[0-9]+$/ {print}' file</code> — ~ matches a field against a regex; !~ negates.</p></div>
+
+<div class="qa"><p class="q">12. awk printf: print name (left-aligned, 10 wide) and amount (5 wide integer)?</p>
+<p class="a"><code>awk '{printf("%-10s %5d\n", $1, $2)}' f</code> — %-10s pads right, %5d pads left, \n needed (printf adds none).</p></div>
+
+<div class="qa"><p class="q">13. gsub vs sub in awk?</p>
+<p class="a">sub(/re/,"new") replaces the FIRST match in $0 (or a named target); gsub replaces ALL and returns the count. <code>awk '{gsub(/ERROR/,"E!"); print}'</code>.</p></div>
+
+<div class="qa"><p class="q">14. Useful string functions: length, substr, split, toupper?</p>
+<p class="a"><code>length($0)</code> line length; <code>substr(s, i, n)</code> substring (1-indexed!); <code>split(s, arr, ";")</code> → pieces into arr, returns count; <code>toupper(s)/tolower(s)</code> case-convert.</p></div>
+
+<div class="qa"><p class="q">15. What does <code>awk 'NR==5, NR==10' f</code> do?</p>
+<p class="a">Prints lines 5–10 — a range pattern with the default action (print $0). Same idea as sed 5,10p with -n.</p></div>
+
+<div class="qa"><p class="q">16. Change OUTPUT separators: print fields 1,3 joined by a dash?</p>
+<p class="a"><code>awk 'BEGIN{OFS="-"} {print $1, $3}' f</code> — the comma inserts OFS. Assigning any field (e.g. $1=$1) rebuilds $0 with OFS.</p></div>
+
+<div class="qa"><p class="q">17. gawk vs awk vs mawk?</p>
+<p class="a">awk is the POSIX language name; gawk = GNU implementation with extensions (match with capture array, networking); mawk = fast minimal one; nawk = "new awk". Scripts start <code>#!/usr/bin/gawk -f</code>.</p></div>
+
+<div class="pager">
+<a href="w9.html" data-dir="prev">← Week 9 lesson</a>
+<a href="w10.html" data-dir="next">Week 10 lesson →</a>
+</div>
+</div>
+</body>
+</html>

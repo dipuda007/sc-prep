@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 7 — Bash Scripting: Conditions, Loops, Functions</title>
+<link rel="stylesheet" href="style.css">
+<script>(function(){var t=localStorage.getItem("sc-theme");if(t==="dark"||(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-theme","dark");})();</script>
+<script src="app.js" defer></script>
+</head>
+<body data-track>
+<div class="topnav"><span><a href="index.html">🐧 SC Prep</a> Week 7</span></div>
+<div class="wrap">
+
+<h1>Week 7 — Bash Scripting: Conditions, Loops, Functions</h1>
+
+<p>The OPPE lives in this week (plus 6 and 8). Everything here you should eventually be able
+to <em>type from memory</em>.</p>
+
+<h2>1. Tests — file, string, number</h2>
+<h3>File tests (man test)</h3>
+<table>
+<tr><th>Test</th><th>True if</th></tr>
+<tr><td><code>-e f</code></td><td>exists (any type). <code>-a</code> is an old synonym</td></tr>
+<tr><td><code>-f f</code></td><td>is a regular file</td></tr>
+<tr><td><code>-d f</code></td><td>is a directory</td></tr>
+<tr><td><code>-s f</code></td><td>exists and is NOT empty (size &gt; 0)</td></tr>
+<tr><td><code>-r / -w / -x f</code></td><td>readable / writable / executable</td></tr>
+<tr><td><code>-L f</code></td><td>is a symbolic link</td></tr>
+<tr><td><code>f1 -nt f2</code> / <code>-ot</code></td><td>newer than / older than</td></tr>
+</table>
+<h3>String tests</h3>
+<table>
+<tr><th>Test</th><th>True if</th></tr>
+<tr><td><code>-z "$s"</code></td><td>string is empty (Zero length)</td></tr>
+<tr><td><code>-n "$s"</code></td><td>string is Non-empty</td></tr>
+<tr><td><code>"$a" = "$b"</code> / <code>==</code></td><td>equal (strings!)</td></tr>
+<tr><td><code>"$a" != "$b"</code></td><td>not equal</td></tr>
+</table>
+<h3>Numeric comparisons (inside [ ])</h3>
+<table>
+<tr><th>Operator</th><th>Meaning</th></tr>
+<tr><td><code>-eq -ne</code></td><td>equal / not equal</td></tr>
+<tr><td><code>-gt -ge</code></td><td>greater / greater-or-equal</td></tr>
+<tr><td><code>-lt -le</code></td><td>less / less-or-equal</td></tr>
+</table>
+<div class="warn">Classic failures: <code>[ $a == $b ]</code> with numbers compares TEXT
+("10" &lt; "9" alphabetically!). <code>[$a -eq $b]</code> without spaces is a syntax error.
+<code>[ "$DEBUG" -eq 1 ]</code> when DEBUG is unset → "integer expression expected" error —
+a real ET question. Always quote variables in [ ].</div>
+<p><code>[[ ]]</code> is the modern version: allows globs (<code>[[ $v == 5.* ]]</code>),
+regex (<code>[[ $v =~ ^[0-9]+$ ]]</code>), and <code>&amp;&amp;</code>/<code>||</code> inside.</p>
+
+<h2>2. if / elif / else and case</h2>
+<pre><code>if [ $# -gt 2 ]; then
+    echo "More than 2 arguments"
+elif [ $# -gt 0 ]; then
+    echo "1 or 2 arguments"
+else
+    echo "No arguments"
+fi
+
+read -p "Editor? " name
+case $name in
+    [vV]i | vim)   echo "respect";;
+    nano)          echo "sensible";;
+    [eE]macs*)     echo "chords!";;
+    *)             echo "unknown";;
+esac</code></pre>
+<p><strong>case terminators</strong> (real ET question!):</p>
+<ul>
+<li><code>;;</code> — stop after this branch (normal)</li>
+<li><code>;;&amp;</code> — <em>continue testing</em> the following patterns too</li>
+<li><code>;&amp;</code> — <em>fall through</em>: run the next branch's body WITHOUT testing it</li>
+</ul>
+<div class="viva">Real ET: val=file.txt with branches f*) ;;&amp; , *.txt) ;;&amp; , file.*) ;&amp; ,
+*) — prints ALL FOUR messages ("Starts with f", "Ends with .txt", "File with extension",
+"Default case"). Trace: f* matches (;;&amp; keep going), *.txt matches (;;&amp; keep going),
+file.* matches (;&amp; fall into *) unconditionally).</div>
+
+<h2>3. Loops</h2>
+<pre><code># while
+i=1
+while [ $i -lt 10 ]; do
+    echo $i
+    (( i++ ))
+done
+
+# until = while-not
+until [ $i -eq 0 ]; do (( i-- )); done
+
+# C-style for
+for (( a=1; a<10; a++ )); do
+    echo $(( a * a ))
+done
+
+# loop over command output / files
+for f in *.txt; do echo "file: $f"; done
+
+# read a file line by line
+while read line; do
+    echo ">> $line"
+done < input.txt</code></pre>
+<ul>
+<li><code>break</code> exits the loop (<code>break 2</code> exits two levels of nesting).</li>
+<li><code>continue</code> jumps to the next iteration.</li>
+<li>A loop's output can be redirected as a unit: <code>done &gt; file</code> or <code>done | sort</code>.</li>
+</ul>
+
+<h3>shift — eat arguments</h3>
+<pre><code>./s.sh red green blue yellow
+echo $1      # red
+shift 2      # discard 2: $1 ← blue
+echo $1      # blue</code></pre>
+<div class="viva">Real ET: script <code>echo $1; shift 2; echo $1</code> with args red green
+blue yellow → <strong>red and blue</strong>. And <code>set -- a b c d; shift 2; echo $#</code>
+→ 2. (<code>set --</code> replaces the positional parameters.)</div>
+
+<h2>4. Arithmetic</h2>
+<pre><code>let a=5*3         # let: no spaces around operators
+(( a++ ))         # arithmetic statement (no output, sets exit code)
+b=$(( a ** 2 ))   # $(( )): arithmetic EXPANSION → value usable
+c=$[ 1 + 2 ]      # old form, same as $(( ))
+d=$(expr 4 + 5)   # expr: external command, SPACES REQUIRED,
+                  #       escape * &gt; &lt; | &amp; :  expr 4 \* 5
+echo "3.14/2" | bc -l    # bc: real (decimal) maths</code></pre>
+<ul>
+<li><code>expr</code> string ops: <code>expr length "$s"</code>, <code>expr substr "$s" 1 6</code>, <code>expr index "$s" "vw"</code>, <code>expr "$s" : 'regex'</code> (match length).</li>
+<li><code>(( ))</code> vs <code>$(( ))</code>: the first is a command (exit status), the second yields a value.</li>
+</ul>
+
+<h2>5. Functions</h2>
+<pre><code>greet() {
+    echo "Hello $1"        # $1 = function's own first argument
+    return 0               # return sets the function's EXIT CODE (0-255), not a value!
+}
+greet world                # → Hello world
+echo $?                    # → 0
+
+# "return" a real value: echo it and capture
+double() { echo $(( $1 * 2 )); }
+result=$(double 21)        # 42</code></pre>
+<ul>
+<li>Put shared functions in <code>mylib.sh</code> and load with <code>source mylib.sh</code>.</li>
+<li>Variables are global by default; use <code>local x=5</code> inside functions.</li>
+<li><code>$?</code> after a function = exit code of its <em>last command</em> (if no explicit return).</li>
+</ul>
+<div class="viva">Real ET: function runs <code>ls /nonexistent &gt;/dev/null; echo "Done"</code>,
+then <code>echo $?</code> → prints the ls error (stderr not redirected!), then Done, then
+<strong>0</strong> — because $? reflects the last command (echo), which succeeded.</div>
+
+<h2>6. getopts — parse options</h2>
+<pre><code>while getopts "ab:c:" opt; do      # a = plain flag; b: c: = need a value
+    case $opt in
+        a) echo "flag a";;
+        b) echo "b = $OPTARG";;    # OPTARG holds the value
+        c) echo "c = $OPTARG";;
+        ?) echo "usage: -a -b val -c val";;
+    esac
+done</code></pre>
+<ul>
+<li><code>OPTARG</code> = current option's argument; <code>OPTIND</code> = index of next argument (starts at 1).</li>
+<li>Leading <code>:</code> in the optstring = script handles errors itself (silent mode).</li>
+<li><code>getopts</code> is a bash builtin, short options only; <code>getopt</code> is an external program that also does long options.</li>
+</ul>
+
+<h2>7. Debugging, heredoc, exec, eval</h2>
+<pre><code>set -x            # trace: print each command before running (set +x = off)
+bash -x script.sh # same, without editing the script
+
+# heredoc — multi-line input to a command
+cat << EOF
+line 1, var = $HOME
+line 2
+EOF
+# <<-EOF allows the closing EOF (and lines) to be TAB-indented
+# quoted delimiter << 'EOF' → variables NOT expanded
+
+wc -l << DONE
+a
+b
+DONE              # → 2
+
+exec ./program    # REPLACE the shell with program (no return on success)
+eval "ls -l"      # build a command string, then execute it</code></pre>
+
+<h2>Check yourself</h2>
+<div class="qa"><p class="q">Test whether file config.txt exists AND is non-empty?</p>
+<p class="a"><code>[ -s config.txt ]</code> — -s is exists-and-size&gt;0. (-e alone allows empty.)</p></div>
+<div class="qa"><p class="q">What's wrong with <code>if [ $x -gt 5 ]</code> when x="abc"?</p>
+<p class="a"><code>-gt</code> needs integers → "integer expression expected" error. Validate with regex first: <code>[[ $x =~ ^[0-9]+$ ]]</code>.</p></div>
+<div class="qa"><p class="q"><code>f(){ return 7; }; f; echo $?</code> prints?</p>
+<p class="a">7 — return sets the function's exit status.</p></div>
+<div class="qa"><p class="q">Loop that prints squares of 1..5, one per line?</p>
+<p class="a"><code>for (( i=1; i&lt;=5; i++ )); do echo $((i*i)); done</code></p></div>
+<div class="qa"><p class="q">In getopts "x:y" — which options take a value?</p>
+<p class="a">Only -x (colon AFTER the letter means "expects argument"). -y is a plain flag.</p></div>
+
+<div class="pager">
+<a href="qb6.html" data-dir="prev">← Week 6 questions</a>
+<a href="qb7.html" data-dir="next">Week 7 questions →</a>
+</div>
+</div>
+</body>
+</html>

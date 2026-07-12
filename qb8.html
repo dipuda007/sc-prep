@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 8 Question Bank — with explained answers</title>
+<link rel="stylesheet" href="style.css">
+<script>(function(){var t=localStorage.getItem("sc-theme");if(t==="dark"||(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-theme","dark");})();</script>
+<script src="app.js" defer></script>
+</head>
+<body data-track>
+<div class="topnav"><span><a href="index.html">🐧 SC Prep</a> Week 8 QB</span></div>
+<div class="wrap">
+
+<h1>Week 8 Question Bank — cron &amp; sed</h1>
+
+<div class="qa"><p class="q">1. (Real ET) Crontab entry <code>0 3 * * * /home/user/cleanup.sh &gt;&gt; /var/log/cleanup.log 2&gt;&amp;1</code> — which statement is true?</p>
+<p class="a">Runs at <strong>3 AM every day</strong>; stdout AND stderr are <strong>appended</strong> to cleanup.log. Hour field is 24-hour (3 = 3 AM); &gt;&gt; appends; 2&gt;&amp;1 folds stderr into stdout.</p></div>
+
+<div class="qa"><p class="q">2. (Real ET, NAT) <code>*/12 * * * *</code> — how many runs per day?</p>
+<p class="a"><strong>120</strong> — every 12 minutes = 5 per hour × 24.</p></div>
+
+<div class="qa"><p class="q">3. Cron fields in order, and entry for "every Monday 18:30"?</p>
+<p class="a">minute hour day-of-month month day-of-week. <code>30 18 * * 1</code> (1 = Monday; 0 and 7 = Sunday).</p></div>
+
+<div class="qa"><p class="q">4. crontab -e / -l / -r?</p>
+<p class="a">edit / list / remove your user's crontab. System-wide jobs also live in /etc/crontab and /etc/cron.{d,hourly,daily,weekly,monthly}.</p></div>
+
+<div class="qa"><p class="q">5. cron vs at vs anacron?</p>
+<p class="a">cron: recurring schedule. at: run ONCE at a time (<code>at 09:30</code>, queue atq, delete atrm). anacron: like cron but catches up jobs missed while the machine was off.</p></div>
+
+<div class="qa"><p class="q">6. (Real ET) <code>sed '/TEST/s/FAIL/PASS/g' results.log</code> — behaviour?</p>
+<p class="a">Replaces FAIL→PASS <strong>only on lines containing TEST</strong>. Address /TEST/ selects lines; s///g applies there. Output only — file unchanged (no -i).</p></div>
+
+<div class="qa"><p class="q">7. (Real ET, MSQ) users.txt has alice:x:1001 etc. Replace every :x: with :admin: for DISPLAY only. Which work?<br>A. <code>sed 's/:x:/:admin:/' users.txt</code> B. <code>sed -i 's/:x:/:admin:/' users.txt</code> C. <code>grep ':x:' users.txt &gt; users.txt</code></p>
+<p class="a"><strong>A only.</strong> B edits the file (-i violates "without modifying"). C destroys the file — the &gt; truncates users.txt BEFORE grep reads it. (One :x: per line, so the missing /g doesn't matter here.)</p></div>
+
+<div class="qa"><p class="q">8. First occurrence vs all vs 2nd occurrence per line — sed flags?</p>
+<p class="a"><code>s/a/b/</code> first per line · <code>s/a/b/g</code> all · <code>s/a/b/2</code> only the second. Case-insensitive: add I → <code>s/a/b/gI</code>.</p></div>
+
+<div class="qa"><p class="q">9. (Real ET, MSQ) Print the first 10 lines of file.txt — which work?<br>A. <code>sed -n '1,10p'</code> B. <code>sed 11q</code> C. <code>awk 'NR &lt;= 10'</code> D. <code>cat -n 10 file.txt</code></p>
+<p class="a"><strong>A, B, C.</strong> Careful with B: <code>sed 10q</code> also prints 10 lines then quits; <code>11q</code> prints lines 1–10 and quits AT line 11 before printing it? No — 11q prints line 11 too then quits… actually sed prints the pattern space BEFORE executing q on that line, so 11q prints 11 lines. The paper marked sed 11q correct treating q as quit-at; the safe exam answer set is A and C, add B only if the option says <code>sed 10q</code>. Remember the mechanics: q prints its addressed line, then exits.</p></div>
+
+<div class="qa"><p class="q">10. Delete blank lines; delete lines 3–7; delete lines matching ^# — sed one-liners?</p>
+<p class="a"><code>sed '/^$/d'</code> · <code>sed '3,7d'</code> · <code>sed '/^#/d'</code>. d removes the pattern space from output.</p></div>
+
+<div class="qa"><p class="q">11. sed addresses: what do <code>1~3</code>, <code>/re/,+4</code>, <code>5,/re/</code> select?</p>
+<p class="a">Every 3rd line starting at 1 (1,4,7…) · a matching line plus the next 4 · from line 5 to the first regex match after it.</p></div>
+
+<div class="qa"><p class="q">12. Explain sed's pattern space and hold space.</p>
+<p class="a">Pattern space = working buffer holding the current line; commands act on it; printed and cleared each cycle. Hold space = auxiliary buffer that PERSISTS between lines (h/H copy to it, g/G fetch back, x swap). Default: file never modified.</p></div>
+
+<div class="qa"><p class="q">13. Extract the percentage (like 42%) from "… 42% packet loss …" using sed?</p>
+<p class="a"><code>sed -n 's/.* \([0-9.]*%\) packet loss.*/\1/p'</code> — capture group \( \), replace whole line with \1, print only on success (-n + p).</p></div>
+
+<div class="qa"><p class="q">14. Change delimiter: replace /usr/bin with /opt/bin cleanly?</p>
+<p class="a">Use another delimiter: <code>sed 's|/usr/bin|/opt/bin|'</code> — avoids escaping every slash.</p></div>
+
+<div class="qa"><p class="q">15. What does <code>sed 'y/abc/xyz/'</code> do, and how is it unlike s///?</p>
+<p class="a">Transliterates character-by-character: every a→x, b→y, c→z (like tr). No regex, no groups, all three lists must be equal length.</p></div>
+
+<div class="qa"><p class="q">16. Apply sed only to lines 2–8 of f.txt, replacing hello→world everywhere?</p>
+<p class="a"><code>sed '2,8s/hello/world/g' f.txt</code> — straight from the course's myscript.sed example.</p></div>
+
+<div class="pager">
+<a href="w8.html" data-dir="prev">← Week 8 lesson</a>
+<a href="w9.html" data-dir="next">Week 9 lesson →</a>
+</div>
+</div>
+</body>
+</html>

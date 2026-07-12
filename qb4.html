@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 4 Question Bank — with explained answers</title>
+<link rel="stylesheet" href="style.css">
+<script>(function(){var t=localStorage.getItem("sc-theme");if(t==="dark"||(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-theme","dark");})();</script>
+<script src="app.js" defer></script>
+</head>
+<body data-track>
+<div class="topnav"><span><a href="index.html">🐧 SC Prep</a> Week 4 QB</span></div>
+<div class="wrap">
+
+<h1>Week 4 Question Bank — Regex &amp; grep</h1>
+
+<div class="qa"><p class="q">1. (Real Q1, MSQ) grep vs egrep — which are true?<br>A. egrep supports alternation with | whereas grep does not &nbsp;B. egrep allows + and ? as repetition operators, grep does not &nbsp;C. they behave identically &nbsp;D. egrep ≡ grep -E &nbsp;E. plain grep uses extended regex by default</p>
+<p class="a"><strong>A, B, D.</strong> BRE (plain grep) treats | + ? { } as literals unless escaped; ERE (egrep / grep -E) treats them as operators. So C and E false.</p></div>
+
+<div class="qa"><p class="q">2. (Real Q1, MSQ) files.txt lists: report.txt, report1.txt, report_final.txt, report.backup.txt, report123.txt, report.txt.bak, Report.txt, myreport.txt, report, report_.txt, report-.txt, report2.doc. Want lines starting with <code>report</code> (lowercase) and ending exactly <code>.txt</code>. Which commands are correct?<br>A. <code>grep "^report.*\.txt$"</code> B. <code>grep -w "report.*txt"</code> C. <code>grep "^report[^/]*\.txt$"</code> D. <code>grep "^report\.txt$"</code></p>
+<p class="a"><strong>A and C.</strong> Both anchor start ^report and end \.txt$. B has no anchors and -w doesn't help; D matches ONLY the literal "report.txt". Check A against the list: Report.txt fails (capital), report.txt.bak fails ($), myreport.txt fails (^) — exactly what we want.</p></div>
+
+<div class="qa"><p class="q">3. (Real Q1) Directory has file_a1.txt, file_1a.txt, file_ab.txt, file_b2.txt. Count files that are file_ + one lowercase letter + one digit + .txt?</p>
+<p class="a"><code>ls file_[a-z][0-9].txt | wc -l</code> → matches file_a1.txt and file_b2.txt → 2. Globs: each [class] is exactly one character; the order letter-then-digit matters.</p></div>
+
+<div class="qa"><p class="q">4. (Real Q1) What does <code>grep -E '^[a-z0-9._]+@[a-z]+\.[a-z]{2,4}$' users.txt</code> match?</p>
+<p class="a">Lines that are ENTIRELY a lowercase email: local part of letters/digits/dots/underscores, @, letter-only domain, dot, 2–4 letter TLD. Anchors ^…$ make "contains" wrong; uppercase fails; 5-letter TLD fails.</p></div>
+
+<div class="qa"><p class="q">5. (Real Q1/ET) <code>grep -E '^([1-9]|[1-9][0-9]|1[0-1][0-9]|12[0-6])\.' ips.txt</code> — what category of IPs?</p>
+<p class="a">First octet 1–9, 10–99, 100–119, 120–126 → <strong>1–126 = Class A, excluding loopback 127</strong>. Applied to 10.0.0.1, 172.16.5.4, 192.168.1.1, 8.8.8.8, 127.0.0.1, 15.12.34.56, 130.25.36.48, 1.2.3.4, 100.50.25.75, 200.100.50.25 → matches 10., 8., 15., 1., 100. = <strong>5 lines</strong> (that count was a real 4-mark NAT).</p></div>
+
+<div class="qa"><p class="q">6. (Real Q1) What does <code>grep -E '^[A-Za-z]{3}[0-9]{2}$' ids.txt</code> match?</p>
+<p class="a">Lines containing EXACTLY 3 letters followed by exactly 2 digits and nothing else — both anchors present. "abc123" fails (3 digits), "ab12" fails (2 letters).</p></div>
+
+<div class="qa"><p class="q">7. (Real Q1, MSQ) numbers.txt: ID: 102 / ID: 215 / ID: abc / ID: 330 / ID: xyz / ID: 22A / ID: 2222 / ID: A111. Find lines where ID is exactly 3 digits. Correct options?<br>A. <code>egrep "ID: [0-9]{3}$"</code> B. <code>egrep "ID: [0-9]{2,3}"</code> C. <code>egrep "ID: [0-9]{3,}"</code> D. <code>grep "^ID: [0-9][0-9][0-9]$"</code></p>
+<p class="a"><strong>A and D.</strong> The $ anchor blocks 2222 (four digits) and A111. B matches "ID: 22" inside 22A and 2222; C matches 2222. Unanchored quantifiers over-match — the #1 regex trap.</p></div>
+
+<div class="qa"><p class="q">8. Match lines that are empty, and lines that are only whitespace?</p>
+<p class="a">Empty: <code>grep '^$'</code>. Whitespace-only: <code>grep -E '^[[:space:]]*$'</code>. Delete them from view: add -v.</p></div>
+
+<div class="qa"><p class="q">9. Match a line containing the word "hello" twice (backreference)?</p>
+<p class="a">BRE: <code>grep '\(hello\).*\1'</code>; ERE: <code>grep -E '(hello).*\1'</code>. \1 recalls whatever group 1 matched.</p></div>
+
+<div class="qa"><p class="q">10. (Real ET) Find lines where any digit repeats twice consecutively (like 1123)?</p>
+<p class="a"><code>grep -P '(\d)\1' numbers.txt</code> — needs -P because \d is Perl syntax; \1 must equal the captured digit. grep -E '(\d)\1' fails: ERE has no \d.</p></div>
+
+<div class="qa"><p class="q">11. What's the difference between <code>grep -o 't.*'</code> and plain grep on "one two three"?</p>
+<p class="a">Plain grep prints the whole matching LINE. -o prints only the matched TEXT, one match per output line. On lines two/three: -o 't.*' prints "two" and "three" (from t to end of each line). Real ET question: echo -e "one\ntwo\nthree" | grep -o "t.*" → two, three on separate lines.</p></div>
+
+<div class="qa"><p class="q">12. (Real ET, MSQ + man page) Print only NAMES of .txt files that do NOT contain "error"?</p>
+<p class="a"><code>grep -L "error" *.txt</code> (capital L = files WITHOUT match). Also valid: <code>grep -L "error" -- *.txt</code> and <code>find . -name "*.txt" | xargs grep -L "error"</code>. NOT -v (prints lines) and NOT -l (files WITH match).</p></div>
+
+<div class="qa"><p class="q">13. [[:alpha:]] vs [[:alnum:]] vs [[:punct:]]?</p>
+<p class="a">alpha = letters only; alnum = letters+digits; punct = punctuation. Also digit, upper, lower, space, blank (space+tab), cntrl, print (printable incl. space), graph (printable minus space).</p></div>
+
+<div class="qa"><p class="q">14. Match a 12-digit number appearing as a standalone number (not inside longer digits)?</p>
+<p class="a"><code>egrep '\b[[:digit:]]{12}\b'</code> — word boundaries stop 13-digit runs from matching.</p></div>
+
+<div class="qa"><p class="q">15. Case-insensitively count lines mentioning "warning" in log.txt?</p>
+<p class="a"><code>grep -ic warning log.txt</code> — -i ignore case, -c count matching lines (not occurrences!).</p></div>
+
+<div class="qa"><p class="q">16. Why does <code>grep 192.168.1.1 file</code> risk wrong matches, and the fix?</p>
+<p class="a">Unescaped dots match ANY character → 192x168y1z1 would match. Fix: escape dots <code>grep '192\.168\.1\.1'</code> or use -F for fixed-string matching.</p></div>
+
+<div class="qa"><p class="q">17. cut: get the 2nd field of colon-separated /etc/passwd lines, and characters 3–6 of each line of f.txt?</p>
+<p class="a"><code>cut -d':' -f2 /etc/passwd</code> and <code>cut -c 3-6 f.txt</code>. -d sets delimiter (single char), -f picks fields, -c picks character positions.</p></div>
+
+<div class="qa"><p class="q">18. Glob vs regex: what does <code>ls sales_?.csv</code> match vs <code>grep 'sales_.\.csv'</code>?</p>
+<p class="a">Same idea, different languages! Glob ? = one char (filenames); regex . = one char (text). <code>sales_*.csv</code> (glob: any string) ≈ regex <code>sales_.*\.csv</code>. In an MCQ check which tool is running: ls/rm/cp = glob; grep/sed/awk = regex.</p></div>
+
+<div class="pager">
+<a href="w4.html" data-dir="prev">← Week 4 lesson</a>
+<a href="mock-q1-1.html" data-dir="next">Quiz 1 Mock 1 →</a>
+</div>
+</div>
+</body>
+</html>

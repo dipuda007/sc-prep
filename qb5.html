@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 5 Question Bank — with explained answers</title>
+<link rel="stylesheet" href="style.css">
+<script>(function(){var t=localStorage.getItem("sc-theme");if(t==="dark"||(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-theme","dark");})();</script>
+<script src="app.js" defer></script>
+</head>
+<body data-track>
+<div class="topnav"><span><a href="index.html">🐧 SC Prep</a> Week 5 QB</span></div>
+<div class="wrap">
+
+<h1>Week 5 Question Bank — Shell Variables</h1>
+
+<div class="qa"><p class="q">1. (GA) User1's cwd is /home/User1/Dir1. Output of <code>echo This displays '$PWD' and "$USERNAME"</code>?</p>
+<p class="a"><strong>This displays $PWD and User1</strong> — single quotes suppress expansion, double quotes allow it.</p></div>
+
+<div class="qa"><p class="q">2. (GA) Which command turns a shell variable into an environment variable?</p>
+<p class="a"><code>export</code> — makes it visible to child shells/processes.</p></div>
+
+<div class="qa"><p class="q">3. v=hello. Predict: <code>echo $v</code>, <code>echo "$v"</code>, <code>echo '$v'</code>, <code>echo \$v</code></p>
+<p class="a">hello / hello / $v / $v. Backslash escapes exactly one character like single-quoting it.</p></div>
+
+<div class="qa"><p class="q">4. Why does <code>myvar = "hi"</code> (with spaces) fail?</p>
+<p class="a">bash parses it as: run command <code>myvar</code> with args = and "hi" → "myvar: command not found". Assignment must be glued: <code>myvar="hi"</code>.</p></div>
+
+<div class="qa"><p class="q">5. What are $0, $$, $?, $- in an interactive shell?</p>
+<p class="a">$0 = shell name (bash); $$ = shell's PID; $? = exit code of previous command; $- = active flags (himBHs).</p></div>
+
+<div class="qa"><p class="q">6. (NAT-style) <code>ls /nothere; echo $?</code> then immediately <code>echo $?</code> again — outputs?</p>
+<p class="a">First: 2 (ls failure code). Second: <strong>0</strong> — because the first echo succeeded! $? always refers to the IMMEDIATELY previous command.</p></div>
+
+<div class="qa"><p class="q">7. Exit codes: command not found vs cannot execute vs killed by Ctrl+C vs kill -9?</p>
+<p class="a">127 / 126 / 130 / 137. 0 success, 1 generic failure, 2 misuse.</p></div>
+
+<div class="qa"><p class="q">8. In a subshell you set <code>x=5</code>; parent had <code>x=1</code> exported. After the subshell exits, what is $x in the parent?</p>
+<p class="a"><strong>1.</strong> Subshell changes never flow back up — a real MSQ statement ("variables set in a subshell are visible to the parent" = FALSE).</p></div>
+
+<div class="qa"><p class="q">9. unset v. Compare: <code>echo ${v:-A}</code> vs <code>echo ${v:=A}</code> vs <code>echo ${v:+A}</code> vs <code>echo ${v:?missing}</code></p>
+<p class="a">:- prints A, v stays unset. := prints A AND sets v=A. :+ prints nothing (v unset → empty; it prints A only when v IS set). :? prints error "missing" and (in a script) exits.</p></div>
+
+<div class="qa"><p class="q">10. v="Linux System Commands". What are <code>${#v}</code>, <code>${v:6:6}</code>, <code>${v: -8}</code>?</p>
+<p class="a">21 (length) / "System" (skip 6, take 6) / "Commands" (last 8; note the space before the minus).</p></div>
+
+<div class="qa"><p class="q">11. f="archive.tar.gz". Evaluate ${f#*.}, ${f##*.}, ${f%.*}, ${f%%.*}</p>
+<p class="a">tar.gz / gz / archive.tar / archive. # trims front, % trims end; doubling = longest match.</p></div>
+
+<div class="qa"><p class="q">12. v="banana". ${v/a/A} and ${v//a/A}?</p>
+<p class="a">bAnana (first only) and bAnAnA (all — double slash).</p></div>
+
+<div class="qa"><p class="q">13. Make variable n accept only integers; make variable c read-only with value blue?</p>
+<p class="a"><code>declare -i n</code> and <code>declare -r c=blue</code>. Assigning text to n gives 0; changing c errors ("readonly variable") and unset c is refused.</p></div>
+
+<div class="qa"><p class="q">14. arr=(red green blue). Give: all elements, count, second element, indexes.</p>
+<p class="a"><code>${arr[@]}</code> / <code>${#arr[@]}</code> → 3 / <code>${arr[1]}</code> → green (zero-based!) / <code>${!arr[@]}</code> → 0 1 2.</p></div>
+
+<div class="qa"><p class="q">15. How do you check if variable myvar is set, and its opposite test?</p>
+<p class="a"><code>[[ -v myvar ]]</code> → exit 0 if set. Opposite: <code>[[ -z ${myvar+x} ]]</code> → exit 0 if NOT set (${myvar+x} expands to x only when set).</p></div>
+
+<div class="qa"><p class="q">16. List all variable names beginning with HO?</p>
+<p class="a"><code>echo ${!HO*}</code> → e.g. HOME HOSTNAME. The ! here means "names matching", not negation.</p></div>
+
+<div class="qa"><p class="q">17. Why run a command as <code>\ls</code>?</p>
+<p class="a">Backslash bypasses any alias on ls (e.g. ls aliased to 'ls --color') and runs the real command once.</p></div>
+
+<div class="pager">
+<a href="w5.html" data-dir="prev">← Week 5 lesson</a>
+<a href="w6.html" data-dir="next">Week 6 lesson →</a>
+</div>
+</div>
+</body>
+</html>

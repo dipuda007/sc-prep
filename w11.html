@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 11 — Managing Storage: LVM, RAID, Disk Tools</title>
+<link rel="stylesheet" href="style.css">
+<script>(function(){var t=localStorage.getItem("sc-theme");if(t==="dark"||(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-theme","dark");})();</script>
+<script src="app.js" defer></script>
+</head>
+<body data-track>
+<div class="topnav"><span><a href="index.html">🐧 SC Prep</a> Week 11</span></div>
+<div class="wrap">
+
+<h1>Week 11 — Managing Storage</h1>
+
+<h2>1. LVM — Logical Volume Management</h2>
+<ul>
+<li>Pools <strong>multiple physical storage devices into one logical volume</strong>.</li>
+<li><code>lvm2</code> tools create and manage virtual block devices from physical ones.</li>
+<li>Benefit: grow/shrink volumes without re-partitioning physical disks.</li>
+</ul>
+
+<h2>2. RAID — Redundant Array of Independent (Inexpensive) Disks</h2>
+<p>Distributes data over multiple disks for <strong>redundancy, speed, or capacity</strong>.
+Controller can be hardware (PCI card) or software. A <strong>hot spare</strong> disk
+automatically replaces a failed disk.</p>
+<table>
+<tr><th>Level</th><th>Idea</th><th>Gives you</th></tr>
+<tr><td>RAID 0</td><td>striping — split data across disks</td><td>capacity + speed, NO redundancy (one dead disk = all data lost)</td></tr>
+<tr><td>RAID 1</td><td>mirroring — full copy on each disk</td><td>redundancy; usable space halves</td></tr>
+<tr><td>RAID 5</td><td>striping + distributed parity (needs ≥3 disks)</td><td>speed + survives 1 disk failure; capacity = (n−1) disks</td></tr>
+<tr><td>RAID 6</td><td>like 5 with double parity</td><td>survives 2 failures; capacity = (n−2)</td></tr>
+</table>
+<div class="viva">Usable space &lt; raw space because parity/mirroring repeats data:
+4 × 8 TB = 32 TB raw might give ~24 TB in RAID 5 ((4−1)×8). RAID protects against disk
+<em>failure</em>, it is NOT a backup (deletion propagates!).</div>
+
+<h2>3. Everyday disk tools</h2>
+<table>
+<tr><th>Command</th><th>Shows / does</th></tr>
+<tr><td><code>df -h</code></td><td>free space per mounted filesystem (human units)</td></tr>
+<tr><td><code>du -sh folder</code></td><td>total size of a folder (s=summary, h=human)</td></tr>
+<tr><td><code>lsblk</code></td><td>block devices tree (disks + partitions)</td></tr>
+<tr><td><code>sudo fdisk -l</code></td><td>partition tables</td></tr>
+<tr><td><code>mount /dev/sdb1 /mnt</code> / <code>umount /mnt</code></td><td>attach / detach a filesystem</td></tr>
+<tr><td><code>mkfs.ext4 /dev/sdb1</code></td><td>format a partition</td></tr>
+</table>
+
+<h2>4. Storage + backup habits (ties into ET questions)</h2>
+<ul>
+<li>Timestamped tarballs: <code>tar -czf backup-$(date +%Y%m%d%H%M).tar.gz ~/data</code></li>
+<li>Verify integrity after copying: <code>sha256sum file</code> on both sides, or <code>sha256sum -c hashes.txt</code>.</li>
+<li>Compare files: <code>diff a b</code> (text differences), <code>cmp a b</code> (first differing byte).</li>
+</ul>
+
+<h2>Check yourself</h2>
+<div class="qa"><p class="q">Which RAID level has NO redundancy at all?</p>
+<p class="a">RAID 0 — pure striping for speed/capacity; any disk failing loses everything.</p></div>
+<div class="qa"><p class="q">4 disks of 4 TB in RAID 5 — usable space?</p>
+<p class="a">(4−1) × 4 = 12 TB; one disk's worth goes to parity.</p></div>
+<div class="qa"><p class="q">Folder size vs disk free space — which commands?</p>
+<p class="a"><code>du -sh folder</code> for the folder, <code>df -h</code> for the filesystem.</p></div>
+<div class="qa"><p class="q">What does LVM let you do?</p>
+<p class="a">Pool several physical disks into logical volumes you can resize flexibly — separates "physical disks" from "volumes the OS sees".</p></div>
+
+<div class="tip">That's the full syllabus. Now drill: <a href="mock-et-1.html">End Term Mock 1</a>,
+<a href="mock-et-2.html">End Term Mock 2</a>, and the <a href="oppe.html">OPPE centre</a>.</div>
+
+<div class="pager">
+<a href="qb10.html" data-dir="prev">← Week 10 questions</a>
+<a href="qb11.html" data-dir="next">Week 11 questions →</a>
+</div>
+</div>
+</body>
+</html>

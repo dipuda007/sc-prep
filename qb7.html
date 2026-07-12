@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 7 Question Bank — with explained answers</title>
+<link rel="stylesheet" href="style.css">
+<script>(function(){var t=localStorage.getItem("sc-theme");if(t==="dark"||(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-theme","dark");})();</script>
+<script src="app.js" defer></script>
+</head>
+<body data-track>
+<div class="topnav"><span><a href="index.html">🐧 SC Prep</a> Week 7 QB</span></div>
+<div class="wrap">
+
+<h1>Week 7 Question Bank — Bash scripting</h1>
+
+<div class="qa"><p class="q">1. (Real ET) DEBUG is unset. Script: <code>if [ "$DEBUG" -eq 1 ]; then echo "Debug Mode ON"; fi</code>. Output?</p>
+<p class="a"><strong>An error</strong> — "$DEBUG" expands to empty string; [ "" -eq 1 ] → "integer expression expected". -eq demands integers. Safe version: <code>[ "${DEBUG:-0}" -eq 1 ]</code>.</p></div>
+
+<div class="qa"><p class="q">2. (Real ET) <code>check() { ls /nonexistent &gt;/dev/null; echo "Done"; }; check; echo $?</code> — last two lines printed?</p>
+<p class="a"><strong>Done</strong> then <strong>0</strong>. Only stdout was sent to /dev/null, so ls's error still appears first (stderr). $? = exit code of the function = its LAST command (echo) = 0.</p></div>
+
+<div class="qa"><p class="q">3. (Real ET) <code>val=$(echo "report.txt" | sed 's/report/file/')</code> then case with branches: <code>f*) echo "Starts with f" ;;&amp;</code> / <code>*.txt) echo "Ends with .txt" ;;&amp;</code> / <code>file.*) echo "File with extension" ;&amp;</code> / <code>*) echo "Default case" ;;</code> — output?</p>
+<p class="a">val=file.txt. All four lines print! f* matches, ;;&amp; says keep testing; *.txt matches, keep testing; file.* matches, ;&amp; falls through into *) without testing. Terminators: ;; stop, ;;&amp; test next, ;&amp; run next unconditionally.</p></div>
+
+<div class="qa"><p class="q">4. (Real ET) Script: <code>echo "$1"; shift 2; echo "$1"</code> run as <code>./script.sh red green blue yellow</code>?</p>
+<p class="a"><strong>red</strong> then <strong>blue</strong> — shift 2 discards red and green, so blue becomes $1.</p></div>
+
+<div class="qa"><p class="q">5. (Real ET, NAT) <code>set -- apple banana cherry date; shift 2; echo "$#"</code>?</p>
+<p class="a"><strong>2</strong> — set -- installs 4 positional args; shift 2 leaves cherry and date.</p></div>
+
+<div class="qa"><p class="q">6. (Real Q1-style) Bash script reads two lines from stdin: a directory name, then a filename. Print "present" if the file exists in that directory else "absent".</p>
+<p class="a"><pre><code>read dir
+read file
+[[ -e "$dir/$file" ]] &amp;&amp; echo present || echo absent</code></pre>(-a or -e both test existence; real OPPE 2022 question.)</p></div>
+
+<div class="qa"><p class="q">7. -e vs -f vs -d vs -s in file tests?</p>
+<p class="a">-e exists (anything) · -f regular file · -d directory · -s exists AND non-empty. Also -r/-w/-x readable/writable/executable, -L symlink.</p></div>
+
+<div class="qa"><p class="q">8. Why is <code>[ $a == $b ]</code> dangerous for numbers?</p>
+<p class="a">== is STRING comparison: [ 10 == 10 ] is fine but [ 10 -gt 9 ] vs [ "10" \&gt; "9" ] differ — string "10" sorts BEFORE "9". Numbers → -eq -ne -gt -lt -ge -le. Strings → = != .</p></div>
+
+<div class="qa"><p class="q">9. Validate that $1 is a natural number, else exit 1?</p>
+<p class="a"><pre><code>if ! [[ $1 =~ ^[0-9]+$ ]]; then
+  echo "$1 is not a natural number"; exit 1
+fi</code></pre>=~ regex matching works only inside [[ ]].</p></div>
+
+<div class="qa"><p class="q">10. Difference: <code>(( a++ ))</code> vs <code>b=$(( a * 2 ))</code> vs <code>expr $a + 2</code> vs <code>let c=a+2</code>?</p>
+<p class="a">(( )) = arithmetic command (side effects, exit status). $(( )) = expansion → substitutes the VALUE. expr = external program, needs spaces and escaping (\*, \&gt;). let = builtin assignment, no spaces allowed. bc handles decimals: <code>echo "3/2" | bc -l</code>.</p></div>
+
+<div class="qa"><p class="q">11. Print numbers 1–5 with a while loop?</p>
+<p class="a"><pre><code>i=1
+while [ $i -le 5 ]; do
+  echo $i
+  (( i++ ))
+done</code></pre>until [ $i -gt 5 ] is the mirror version.</p></div>
+
+<div class="qa"><p class="q">12. break vs continue vs break 2?</p>
+<p class="a">break leaves the loop; continue skips to the next iteration; break 2 exits TWO levels of nested loops.</p></div>
+
+<div class="qa"><p class="q">13. Function returning a computed VALUE — why is <code>return</code> wrong, what's right?</p>
+<p class="a">return only sets an exit code 0–255. To hand back data: <code>echo</code> the result and capture with command substitution — <code>res=$(myfunc 5)</code>.</p></div>
+
+<div class="qa"><p class="q">14. getopts "xy:z:" — which options need arguments? Where does the value land? What if an unknown option is passed?</p>
+<p class="a">y and z need values (colon AFTER letter); x is a flag. Value lands in <code>$OPTARG</code>. Unknown option → case branch <code>?</code> (or <code>\?</code>) runs. OPTIND tracks the next arg index.</p></div>
+
+<div class="qa"><p class="q">15. heredoc: count lines fed to wc?<br><code>wc -l &lt;&lt; EOF</code> … three lines … <code>EOF</code></p>
+<p class="a">3. &lt;&lt; reads until the delimiter line. &lt;&lt;- allows tab-indented content/delimiter; quoting the delimiter (&lt;&lt; 'EOF') stops variable expansion inside.</p></div>
+
+<div class="qa"><p class="q">16. What does <code>set -x</code> do? And exec?</p>
+<p class="a">set -x traces — prints each command (prefixed with PS4's +) before executing; set +x turns off. exec REPLACES the current shell with the given program (no return on success); with only redirections, it rewires the shell's own streams.</p></div>
+
+<div class="qa"><p class="q">17. eval — what does <code>cmd="ls -l"; eval $cmd</code> do that plain <code>$cmd</code> sometimes can't?</p>
+<p class="a">eval re-parses the string as a full shell command line — pipes, redirects, quoting inside the string all work. Plain $cmd only word-splits.</p></div>
+
+<div class="qa"><p class="q">18. (OPPE-style) Read n from stdin, create directory image_files with files image_1_rgb.txt … image_n_rgb.txt.</p>
+<p class="a"><pre><code>read n
+mkdir image_files
+for (( i=1; i&lt;=n; i++ )); do
+  touch "image_files/image_${i}_rgb.txt"
+done</code></pre>Braces around ${i} keep the name unambiguous.</p></div>
+
+<div class="pager">
+<a href="w7.html" data-dir="prev">← Week 7 lesson</a>
+<a href="w8.html" data-dir="next">Week 8 lesson →</a>
+</div>
+</div>
+</body>
+</html>

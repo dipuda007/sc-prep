@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 6 Question Bank — with explained answers</title>
+<link rel="stylesheet" href="style.css">
+<script>(function(){var t=localStorage.getItem("sc-theme");if(t==="dark"||(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-theme","dark");})();</script>
+<script src="app.js" defer></script>
+</head>
+<body data-track>
+<div class="topnav"><span><a href="index.html">🐧 SC Prep</a> Week 6 QB</span></div>
+<div class="wrap">
+
+<h1>Week 6 Question Bank — find, tar, first scripts</h1>
+
+<div class="qa"><p class="q">1. (Real ET, MSQ) List regular files in /var/log modified more than 7 days ago AND larger than 5 MB. Which are correct?<br>A. <code>find /var/log -type f -mtime +7 -size +5M</code><br>B. <code>find /var/log -size +5M -mtime +7 -type f</code><br>C. <code>find /var/log -type f -mmin +10080 -size +5M</code><br>D. <code>find /var/log -mtime -7 -size -5M -type f</code></p>
+<p class="a"><strong>A, B, C.</strong> Predicates AND together and order doesn't matter (B). 10080 minutes = 7 days (C). D flips both signs → within 7 days and smaller than 5MB.</p></div>
+
+<div class="qa"><p class="q">2. Delete every .tmp file under the current directory — two ways?</p>
+<p class="a"><code>find . -name '*.tmp' -exec rm {} \;</code> or <code>find . -name '*.tmp' | xargs rm</code>. In -exec, {} is the matched file placeholder and \; ends the command.</p></div>
+
+<div class="qa"><p class="q">3. (Real ET, NAT) <code>tar -xzf archive.tar.gz</code> extracts 5 directories each containing 4 files. Total items extracted?</p>
+<p class="a"><strong>25</strong> — 5 directories + 20 files. Count BOTH kinds of items.</p></div>
+
+<div class="qa"><p class="q">4. (Real ET, NAT) Empty folder. <code>echo "hello world" &gt; file.txt; gzip file.txt; ls | grep file | wc -l</code> — output?</p>
+<p class="a"><strong>1.</strong> gzip REPLACES file.txt with file.txt.gz — one matching name remains.</p></div>
+
+<div class="qa"><p class="q">5. (Real ET) <code>tar -czf backup-$(date +%Y%m%d%H%M).tar.gz /home/user</code> on 21 Sep 2025 14:35 → filename?</p>
+<p class="a"><strong>backup-202509211435.tar.gz</strong> — %Y=2025 %m=09 %d=21 %H=14 %M=35, concatenated without separators.</p></div>
+
+<div class="qa"><p class="q">6. (Real ET, MSQ) Compress all files in folder current/ into backup/logs.tar.gz?<br>A. <code>tar -czf backup/logs.tar.gz current/*</code> B. <code>tar -czf backup/logs.tar.gz -C current .</code> C. <code>tar -czf current/logs.tar.gz backup/*</code> D. <code>gzip -c current/* &gt; backup/logs.tar.gz</code></p>
+<p class="a"><strong>A and B.</strong> Syntax: tar -czf ARCHIVE THINGS-TO-PACK. -C current . means "cd into current, pack everything". C swaps roles; D gzip alone can't build a multi-file tar archive.</p></div>
+
+<div class="qa"><p class="q">7. gzip vs bzip2?</p>
+<p class="a">gzip is faster; bzip2 compresses smaller but slower. Extensions .gz / .bz2; undo with gunzip / bzip2 -d. Ancient compress → .Z, uncompress.</p></div>
+
+<div class="qa"><p class="q">8. Script s.sh has no execute permission. Which of these still run it? <code>./s.sh</code> / <code>bash s.sh</code> / <code>source s.sh</code></p>
+<p class="a"><code>bash s.sh</code> and <code>source s.sh</code> work (bash reads the file). <code>./s.sh</code> fails with "Permission denied" — that route needs chmod +x.</p></div>
+
+<div class="qa"><p class="q">9. (GA-style) script.sh sets <code>x=42</code>. After <code>./script.sh</code>, <code>echo $x</code> prints nothing; after <code>source script.sh</code> it prints 42. Why?</p>
+<p class="a">./ runs a child shell — its variables die with it. source executes in the CURRENT shell, so x persists. Same reason .bashrc changes need <code>source ~/.bashrc</code>.</p></div>
+
+<div class="qa"><p class="q">10. What is $PATH and why does folder ORDER matter?</p>
+<p class="a">Colon-separated directory list bash searches for commands, left to right — the FIRST match wins. Two scripts with the same name → the one in the earlier folder runs.</p></div>
+
+<div class="qa"><p class="q">11. (Real ET) Script: <code>for arg in "$*"</code> loop echoes "Arg: $arg"; then <code>for arg in "$@"</code> loop echoes "Arg2: $arg". Run: <code>./script.sh one "two three" four</code>. Output?</p>
+<p class="a">Arg: one two three four (ONE line — "$*" is a single string) then Arg2: one / Arg2: two three / Arg2: four ("$@" preserves each quoted argument separately).</p></div>
+
+<div class="qa"><p class="q">12. Read a value into variable n with the prompt "Enter n: "?</p>
+<p class="a"><code>read -p "Enter n: " n</code> — then use $n. Without -p just <code>read n</code>.</p></div>
+
+<div class="qa"><p class="q">13. echo vs printf?</p>
+<p class="a">echo prints with a trailing newline (-n suppresses; -e enables \n \t). printf uses C-style formats — <code>printf "%s is %d\n" "$name" "$age"</code> — and adds NO newline unless you write \n.</p></div>
+
+<div class="qa"><p class="q">14. (Real ET, MSQ) Distinct sorted names + count of distinct names from names.txt?<br>A. <code>sort names.txt | uniq | tee /dev/tty | wc -l</code><br>B. <code>sort -u names.txt | tee /dev/tty | wc -l</code><br>C. <code>uniq names.txt | tee /dev/tty | wc -l</code><br>D. <code>sort names.txt | uniq -c</code></p>
+<p class="a"><strong>A and B.</strong> sort|uniq ≡ sort -u; tee /dev/tty shows the list on the terminal while wc counts. C: uniq without sort only removes ADJACENT duplicates. D: gives per-name counts, no total.</p></div>
+
+<div class="qa"><p class="q">15. sort -n vs plain sort on numbers 2, 10, 9?</p>
+<p class="a">Plain (lexicographic): 10, 2, 9. Numeric -n: 2, 9, 10. Add -r to reverse; -k2 to sort by column 2; -u for unique.</p></div>
+
+<div class="qa"><p class="q">16. What does <code>uniq -c</code> and <code>uniq -d</code> give?</p>
+<p class="a">-c prefixes each distinct (adjacent) line with its count; -d prints only duplicated lines. Both need sorted input to be meaningful.</p></div>
+
+<div class="qa"><p class="q">17. IFS — what is it, and when do you change it?</p>
+<p class="a">Internal Field Separator — bash's splitting character (default whitespace). E.g. loop over $PATH entries: <code>IFS=:; for d in $PATH; do echo $d; done</code>.</p></div>
+
+<div class="pager">
+<a href="w6.html" data-dir="prev">← Week 6 lesson</a>
+<a href="w7.html" data-dir="next">Week 7 lesson →</a>
+</div>
+</div>
+</body>
+</html>

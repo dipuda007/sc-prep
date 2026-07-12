@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 6 — find, tar &amp; Your First Bash Scripts</title>
+<link rel="stylesheet" href="style.css">
+<script>(function(){var t=localStorage.getItem("sc-theme");if(t==="dark"||(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-theme","dark");})();</script>
+<script src="app.js" defer></script>
+</head>
+<body data-track>
+<div class="topnav"><span><a href="index.html">🐧 SC Prep</a> Week 6</span></div>
+<div class="wrap">
+
+<h1>Week 6 — find, tar/gzip &amp; Your First Bash Scripts</h1>
+
+<h2>1. find — search the filesystem</h2>
+<pre><code>find [where] [conditions] [action]
+
+find $HOME -print                    # everything under home
+find . -name '*.txt'                 # by name (glob, quote it!)
+find . -type f                       # files only;  -type d = directories
+find . -size +5M                     # bigger than 5 MB;  -5M = smaller
+find . -mtime +7                     # modified MORE than 7 days ago; -7 = within 7 days
+find . -mmin -30                     # modified in the last 30 minutes
+find /var/log -type f -mtime +7 -size +5M    # conditions AND together (any order)
+find . -name '*.log' -exec rm {} \;  # run a command on each match; {} = the file</code></pre>
+<div class="viva">Real ET MSQ: "regular files in /var/log modified more than 7 days ago and
+larger than 5MB" → <code>find /var/log -type f -mtime +7 -size +5M</code> — and the same
+with predicates reordered is EQUALLY correct. Note <code>-mmin +10080</code> (minutes) equals
+7 days too. <code>+</code> = more than, <code>-</code> = less than, bare number = exactly.</div>
+
+<h2>2. Packaging: tar, gzip &amp; friends</h2>
+<p>Why: back up deep folder trees, share many tiny files as one, save disk.</p>
+<pre><code>tar -cvf backup.tar folder/     # Create tar (archive many files → one file)
+tar -xvf backup.tar             # eXtract
+tar -tvf backup.tar             # lisT contents without extracting
+gzip backup.tar                 # compress → backup.tar.gz (original replaced!)
+gunzip backup.tar.gz            # decompress
+tar -czf backup.tar.gz folder/  # tar + gzip in one step
+tar -xzf backup.tar.gz          # extract compressed archive
+tar -czf b.tar.gz -C folder .   # -C: cd into folder first, archive its contents</code></pre>
+<table>
+<tr><th>Tool</th><th>Extension</th><th>Notes</th></tr>
+<tr><td>gzip / gunzip</td><td>.gz</td><td>fast, standard</td></tr>
+<tr><td>bzip2 / bzip2 -d</td><td>.bz2</td><td>slower, smaller output than gzip</td></tr>
+<tr><td>compress / uncompress</td><td>.Z</td><td>ancient</td></tr>
+<tr><td>xz, 7z, zip</td><td>.xz .7z .zip</td><td>alternatives</td></tr>
+</table>
+<div class="viva">Two real ET questions: (1) <code>tar -czf backup-$(date +%Y%m%d%H%M).tar.gz
+/home/user</code> run on 21 Sep 2025 14:35 names the file <code>backup-202509211435.tar.gz</code>
+(Y=year m=month d=day H=hour M=minute, no separators). (2) <code>gzip file.txt</code>
+REPLACES file.txt with file.txt.gz — afterwards <code>ls | grep file | wc -l</code> = 1.</div>
+
+<h2>3. Running a script — the mechanics</h2>
+<pre><code>#!/bin/bash          ← "shebang": which interpreter runs this file
+echo "Hello from $0"</code></pre>
+<ol>
+<li>Save as <code>hello.sh</code></li>
+<li><code>chmod +x hello.sh</code> — make executable</li>
+<li>Run: <code>./hello.sh</code> (or <code>bash hello.sh</code> — no chmod needed that way)</li>
+</ol>
+<ul>
+<li><code>./script.sh</code> runs in a <strong>child shell</strong> — its variables vanish afterwards.</li>
+<li><code>source script.sh</code> (alias: <code>. script.sh</code>) runs it in the <strong>current shell</strong> — variables stay, no execute permission needed. That's why <code>source ~/.bashrc</code> reloads your config.</li>
+<li>To run a script by bare name (<code>myscript.sh</code>), its folder must be in <code>$PATH</code>. Order in PATH decides which duplicate wins.</li>
+<li>Login shell = you authenticate (e.g. SSH into a machine). Non-login shell = opening a terminal while already logged in.</li>
+</ul>
+
+<h2>4. Output, input, arguments</h2>
+<pre><code>echo "My home is $HOME"          # simple output
+printf "Name: %s Age: %d\n" "$n" "$a"   # C-style formatted output
+
+read var                         # read a line from keyboard into var
+read -p "Enter name: " name      # with a prompt message</code></pre>
+<h3>Positional parameters</h3>
+<pre><code>./myscript.sh -l arg2 -v arg4</code></pre>
+<table>
+<tr><th>Variable</th><th>Value here</th></tr>
+<tr><td><code>$0</code></td><td>./myscript.sh (the script's own name)</td></tr>
+<tr><td><code>$1</code>, <code>$2</code>…</td><td>-l, arg2, … (use <code>${10}</code>, <code>${11}</code> beyond 9 — <code>$11</code> means <code>$1</code> then "1"!)</td></tr>
+<tr><td><code>$#</code></td><td>4 (number of arguments)</td></tr>
+<tr><td><code>"$*"</code></td><td>ALL args as ONE string: "-l arg2 -v arg4"</td></tr>
+<tr><td><code>"$@"</code></td><td>all args as SEPARATE strings: "-l" "arg2" "-v" "arg4"</td></tr>
+</table>
+<div class="viva">Real ET question: loop <code>for arg in "$*"</code> prints ONE line with
+everything; <code>for arg in "$@"</code> prints one line per (quoted) argument — a quoted
+"two three" stays together. Know this cold.</div>
+
+<h2>5. Control structures — first look</h2>
+<pre><code>for var in alpha beta gamma; do
+    echo $var
+done
+
+for i in {1..9}; do echo $i; done      # brace expansion list
+
+if [ -e file.txt ]; then
+    echo "exists"
+fi
+
+case $answer in
+    yes) echo "ok";;
+    no)  echo "bye";;
+    *)   echo "what?";;
+esac</code></pre>
+<p>Conditions can be: <code>test expr</code>, <code>[ expr ]</code> (same thing),
+<code>[[ expr ]]</code> (smarter: pattern match <code>[[ $v == 5.* ]]</code>, regex
+<code>[[ $v =~ ^[0-9]+$ ]]</code>), <code>(( expr ))</code> (arithmetic), or just any command —
+its exit code decides. Negate with <code>!</code>.</p>
+<p><code>IFS</code> = Internal Field Separator — set <code>IFS=:</code> to split <code>$PATH</code>
+items in a for loop.</p>
+
+<h2>6. sort, uniq, wc, xargs — everyday utilities</h2>
+<pre><code>sort names.txt              # alphabetical
+sort -r names.txt           # reverse
+sort -n nums.txt            # numeric sort (10 after 9!)
+sort -k2 -n data.txt        # sort by 2nd column numerically
+sort -u names.txt           # sort + remove duplicates
+uniq names.txt              # squash ADJACENT duplicates (sort first!)
+uniq -c                     # prefix each line with its count
+uniq -d                     # show only duplicated lines
+wc -l -w -c file            # lines, words, bytes
+xargs                       # build commands from stdin:
+find . -name '*.tmp' | xargs rm       # delete all found files
+cat names | tee /dev/tty | wc -l      # tee: show AND pass on</code></pre>
+<div class="viva">Real ET MSQ: "sorted list of distinct names AND their count" →
+<code>sort -u names.txt | tee /dev/tty | wc -l</code>, and equivalently
+<code>sort names.txt | uniq | tee /dev/tty | wc -l</code>. <code>uniq</code> without sort misses
+non-adjacent duplicates; <code>uniq -c</code> counts per name, not the total.</div>
+
+<h2>Check yourself</h2>
+<div class="qa"><p class="q">Files ending .log modified in the last 2 days, under /tmp?</p>
+<p class="a"><code>find /tmp -name '*.log' -mtime -2</code> — minus = "less than 2 days ago".</p></div>
+<div class="qa"><p class="q">Difference between running <code>./s.sh</code> and <code>source s.sh</code>?</p>
+<p class="a">./s.sh → child shell, needs +x, variables don't persist. source → current shell, no +x needed, variables/cd persist.</p></div>
+<div class="qa"><p class="q">Script called as <code>./s.sh a "b c" d</code> — what is <code>$#</code>?</p>
+<p class="a">3 — the quoted "b c" is one argument.</p></div>
+<div class="qa"><p class="q">Count distinct lines of colours.txt?</p>
+<p class="a"><code>sort -u colours.txt | wc -l</code> (or sort | uniq | wc -l).</p></div>
+<div class="qa"><p class="q">Archive folder logs/ into logs.tgz in one command?</p>
+<p class="a"><code>tar -czf logs.tgz logs/</code>.</p></div>
+
+<div class="pager">
+<a href="qb5.html" data-dir="prev">← Week 5 questions</a>
+<a href="qb6.html" data-dir="next">Week 6 questions →</a>
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 10 — git, Hardware &amp; Prompt Strings</title>
+<link rel="stylesheet" href="style.css">
+<script>(function(){var t=localStorage.getItem("sc-theme");if(t==="dark"||(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-theme","dark");})();</script>
+<script src="app.js" defer></script>
+</head>
+<body data-track>
+<div class="topnav"><span><a href="index.html">🐧 SC Prep</a> Week 10</span></div>
+<div class="wrap">
+
+<h1>Week 10 — Version Control (git), Knowing your Hardware, Prompt Strings</h1>
+
+<h2>1. Version control &amp; git</h2>
+<ul>
+<li>Every save = a new version; version control lets you <strong>trace back to a working version</strong>.</li>
+<li><strong>SVN</strong> = <em>centralised</em> (one master server — if it dies, everyone stops).</li>
+<li><strong>git</strong> = <em>distributed</em> — every user holds a full copy; remotes (GitHub, GitLab, campus server) are for syncing.</li>
+<li>GitHub extras: 2-factor authentication (2FA), personal access tokens (Settings → Developer settings → Personal access tokens; revocable per-purpose), Arctic Code Vault backup.</li>
+</ul>
+<pre><code>git init                 # start a repo in this folder
+git status               # what changed?
+git add file  /  git add .      # stage changes
+git commit -m "message"  # snapshot staged changes
+git log                  # history
+git diff                 # unstaged differences
+git clone URL            # copy a remote repo
+git pull                 # fetch + merge remote changes
+git push                 # upload your commits
+git branch name          # new branch;  git checkout name  switches
+git merge name           # merge branch into current</code></pre>
+<div class="tip">Typical exam depth: which command stages / commits / uploads; central vs
+distributed; why 2FA/tokens. You already know git from MAD-1 — this is revision.</div>
+
+<h2>2. Knowing your hardware</h2>
+<table>
+<tr><th>Command</th><th>Shows</th></tr>
+<tr><td><code>cat /proc/cpuinfo</code></td><td>CPU details</td></tr>
+<tr><td><code>cat /proc/partitions</code></td><td>disk partitions</td></tr>
+<tr><td><code>lsblk</code></td><td>block (storage) devices — NAME and SIZE</td></tr>
+<tr><td><code>lspci</code></td><td>PCIe devices</td></tr>
+<tr><td><code>lshw</code> / <code>hwinfo</code></td><td>full hardware listing (<code>lshw -c display</code> one class)</td></tr>
+<tr><td><code>sudo dmidecode --type memory</code></td><td>RAM/DIMM modules (needs sudo)</td></tr>
+<tr><td><code>clinfo</code></td><td>GPU / OpenCL info</td></tr>
+<tr><td><code>upower -e</code> then <code>upower -i path</code></td><td>battery status</td></tr>
+<tr><td><code>sudo hdparm -Tt /dev/sda</code></td><td>storage speed benchmark</td></tr>
+<tr><td><code>iostat -dx /dev/sda</code></td><td>disk I/O statistics</td></tr>
+<tr><td><code>hardinfo</code></td><td>GUI system info</td></tr>
+</table>
+
+<h2>3. Prompt strings — PS1…PS4</h2>
+<table>
+<tr><th>Variable</th><th>Prompt for</th><th>Default</th></tr>
+<tr><td><code>PS1</code></td><td>primary prompt</td><td><code>\u@\h:\w\$</code></td></tr>
+<tr><td><code>PS2</code></td><td>line-continuation (multi-line input)</td><td><code>&gt;</code></td></tr>
+<tr><td><code>PS3</code></td><td><code>select</code> loop menus</td><td><code>#?</code></td></tr>
+<tr><td><code>PS4</code></td><td>execution trace (<code>set -x</code>)</td><td><code>+</code></td></tr>
+</table>
+<h3>Escape sequences for PS1</h3>
+<table>
+<tr><th>Escape</th><th>Expands to</th></tr>
+<tr><td><code>\u</code></td><td>username</td></tr>
+<tr><td><code>\h</code></td><td>hostname</td></tr>
+<tr><td><code>\w</code></td><td>current working directory (full path, ~ for home)</td></tr>
+<tr><td><code>\W</code></td><td>basename of current directory only</td></tr>
+<tr><td><code>\d</code> / <code>\t</code></td><td>date / time</td></tr>
+<tr><td><code>\$</code></td><td>$ for users, # for root</td></tr>
+</table>
+<pre><code>export PS1="[\u@\h \w]$ "
+# user iitm, host linuxbox, cwd /home/iitm/projects →
+# [iitm@linuxbox /home/iitm/projects]$        ← real ET MCQ
+source ~/.bashrc      # reset prompt to default</code></pre>
+<div class="tip">Python has its own <code>sys.ps1</code> (<code>&gt;&gt;&gt;</code>) and
+<code>sys.ps2</code> (<code>...</code>) — changeable from the <code>sys</code> module.</div>
+
+<h2>Check yourself</h2>
+<div class="qa"><p class="q">git: put readme.md into the next snapshot, then record it?</p>
+<p class="a"><code>git add readme.md</code> then <code>git commit -m "add readme"</code>.</p></div>
+<div class="qa"><p class="q">Central vs distributed version control — one line each?</p>
+<p class="a">SVN: single master server holds the official copy. git: every clone is a complete repository; remotes just synchronise.</p></div>
+<div class="qa"><p class="q">Command to list your storage devices with sizes?</p>
+<p class="a"><code>lsblk</code>.</p></div>
+<div class="qa"><p class="q">PS1="\W \$ " in /home/iitm/projects shows?</p>
+<p class="a"><code>projects $ </code> — \W is basename only (\w would show the full path).</p></div>
+<div class="qa"><p class="q">Which prompt appears when you write a multi-line command?</p>
+<p class="a">PS2 — default <code>&gt;</code> (e.g. after an unclosed quote).</p></div>
+
+<div class="pager">
+<a href="qb9.html" data-dir="prev">← Week 9 questions</a>
+<a href="qb10.html" data-dir="next">Week 10 questions →</a>
+</div>
+</div>
+</body>
+</html>

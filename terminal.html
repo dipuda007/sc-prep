@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mock Terminal — OPPE practice</title>
+<link rel="stylesheet" href="style.css">
+<script>(function(){var t=localStorage.getItem("sc-theme");if(t==="dark"||(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-theme","dark");})();</script>
+<script src="app.js" defer></script>
+<script src="term.js" defer></script>
+</head>
+<body data-track>
+<div class="topnav"><span><a href="index.html">🐧 SC Prep</a> Mock Terminal</span></div>
+<div class="wrap">
+
+<h1>Mock Terminal — hands-on OPPE practice</h1>
+<p>A simulated bash shell right in your browser: real commands, pipes, redirection, links,
+permissions — nothing to install, nothing to break. Do the tasks in order; each has a
+<strong>Check</strong> button that inspects the filesystem like the real OPPE evaluator.</p>
+<div class="tip">The home directory starts with practice files: <code>notes.txt</code>,
+<code>fruits.txt</code>, <code>marks.txt</code>, <code>log.txt</code>. Type <code>help</code>
+for the supported command list, <code>tree</code> to see the structure. This simulator covers
+the core; for full bash (scripts, loops, awk/sed) practise in WSL — see the
+<a href="oppe.html">OPPE centre</a>.</div>
+
+<div class="term-wrap">
+  <div class="term-head">
+    <span class="dot" style="background:#f87171"></span>
+    <span class="dot" style="background:#fbbf24"></span>
+    <span class="dot" style="background:#4ade80"></span>
+    <span>user@scprep — bash (simulated)</span>
+  </div>
+  <div class="term-body" id="term-body"></div>
+  <div class="term-input-row">
+    <span class="prompt" id="term-prompt">user@scprep:~$ </span>
+    <input id="term-input" autocomplete="off" spellcheck="false" placeholder="type a command and press Enter">
+  </div>
+</div>
+<button class="quiz-btn" id="reset-all">↺ Reset terminal (fresh filesystem)</button>
+
+<h2>Tasks</h2>
+
+<div class="task-card" data-task="1">
+<h3>Task 1 — warm-up: mkdir + touch</h3>
+<p>Create a directory <code>projects</code> in your home directory, and an empty file
+<code>hello.txt</code> inside it.</p>
+<button class="quiz-btn check">Check task 1</button> <span class="status"></span>
+</div>
+
+<div class="task-card" data-task="2">
+<h3>Task 2 — brace expansion</h3>
+<p>Create a directory <code>reports</code>, and inside it files <code>report2.txt</code>
+through <code>report10.txt</code> (9 files) using ONE touch command.</p>
+<button class="quiz-btn check">Check task 2</button> <span class="status"></span>
+</div>
+
+<div class="task-card" data-task="3">
+<h3>Task 3 — redirection</h3>
+<p>Create a file <code>animals.txt</code> containing exactly these three lines, in order,
+using <code>echo</code> with <code>&gt;</code> and <code>&gt;&gt;</code>:</p>
+<pre><code>cat
+dog
+cow</code></pre>
+<button class="quiz-btn check">Check task 3</button> <span class="status"></span>
+</div>
+
+<div class="task-card" data-task="4">
+<h3>Task 4 — pipes and grep</h3>
+<p><code>log.txt</code> is in your home directory. Count how many lines contain
+<code>ERROR</code> and save that NUMBER into <code>count.txt</code> (one command, no manual
+typing of the number).</p>
+<button class="quiz-btn check">Check task 4</button> <span class="status"></span>
+</div>
+
+<div class="task-card" data-task="5">
+<h3>Task 5 — sort + uniq</h3>
+<p>From <code>fruits.txt</code>, produce a SORTED list of DISTINCT fruits and save it to
+<code>unique.txt</code>.</p>
+<button class="quiz-btn check">Check task 5</button> <span class="status"></span>
+</div>
+
+<div class="task-card" data-task="6">
+<h3>Task 6 — links and inodes</h3>
+<p>Create a hard link <code>notes_hard</code> and a symbolic link <code>notes_soft</code>,
+both pointing to <code>notes.txt</code>. Verify with <code>ls -li</code> that notes_hard shares
+the inode and notes_soft doesn't.</p>
+<button class="quiz-btn check">Check task 6</button> <span class="status"></span>
+</div>
+
+<div class="task-card" data-task="7">
+<h3>Task 7 — permissions</h3>
+<p>Create a file <code>runme.sh</code> and give it permissions <strong>rwxr-xr--</strong>
+(owner all, group read+execute, others read) using the numeric chmod form.</p>
+<button class="quiz-btn check">Check task 7</button> <span class="status"></span>
+</div>
+
+<div class="task-card" data-task="8">
+<h3>Task 8 — the real OPPE 2024 structure</h3>
+<p>Build this, starting from home (permissions: all four directories 750; settings.conf,
+deploy.sh, cleanup.sh 640):</p>
+<pre><code>workspace/
+├── config/
+│   └── settings.conf
+├── scripts/
+│   ├── deploy.sh
+│   ├── cleanup.sh
+│   └── cleanup_backup      (hard link to cleanup.sh)
+└── logs/
+    └── deploy_log          (symbolic link to ../scripts/deploy.sh)</code></pre>
+<button class="quiz-btn check">Check task 8</button> <span class="status"></span>
+</div>
+
+<div class="tip" id="all-done" style="display:none"><strong>🎉 All 8 tasks passed!</strong>
+You've covered mkdir/touch, brace expansion, redirection, pipes, sort/uniq, links, chmod and
+the real 2024 OPPE structure. Next: real bash in WSL with the SC-E problem sets
+(<a href="oppe.html">OPPE centre</a>, section 2).</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    function node(p) { var r = window.TERM.resolve(p); return r ? r.node : null; }
+    function rawNode(p) { var r = window.TERM.resolve(p, false); return r ? r.node : null; }
+
+    var checks = {
+        1: function () {
+            var d = node("/home/user/projects");
+            if (!d || d.type !== "dir") return "projects directory not found in home";
+            var f = node("/home/user/projects/hello.txt");
+            if (!f || f.type !== "file") return "hello.txt missing inside projects";
+            return true;
+        },
+        2: function () {
+            var d = node("/home/user/reports");
+            if (!d || d.type !== "dir") return "reports directory not found";
+            for (var i = 2; i <= 10; i++) {
+                var f = node("/home/user/reports/report" + i + ".txt");
+                if (!f || f.type !== "file") return "report" + i + ".txt is missing — try touch reports/report{2..10}.txt";
+            }
+            return true;
+        },
+        3: function () {
+            var f = node("/home/user/animals.txt");
+            if (!f || f.type !== "file") return "animals.txt not found";
+            if (f.content !== "cat\ndog\ncow\n") return "content is not exactly cat/dog/cow (order matters; use echo cat > animals.txt then echo dog >> animals.txt …)";
+            return true;
+        },
+        4: function () {
+            var f = node("/home/user/count.txt");
+            if (!f || f.type !== "file") return "count.txt not found — try grep -c ERROR log.txt > count.txt";
+            if (f.content.trim() !== "2") return "count.txt should contain 2 (log.txt has 2 ERROR lines), found: " + f.content.trim();
+            return true;
+        },
+        5: function () {
+            var f = node("/home/user/unique.txt");
+            if (!f || f.type !== "file") return "unique.txt not found — try sort -u fruits.txt > unique.txt";
+            if (f.content !== "apple\nbanana\ncherry\n") return "expected exactly apple/banana/cherry sorted — got:\n" + f.content;
+            return true;
+        },
+        6: function () {
+            var orig = node("/home/user/notes.txt");
+            var hard = rawNode("/home/user/notes_hard");
+            var soft = rawNode("/home/user/notes_soft");
+            if (!hard) return "notes_hard not found — ln notes.txt notes_hard";
+            if (hard.type === "link") return "notes_hard is a SYMLINK — a hard link is ln WITHOUT -s";
+            if (hard.inode !== orig.inode) return "notes_hard does not share notes.txt's inode";
+            if (!soft) return "notes_soft not found — ln -s notes.txt notes_soft";
+            if (soft.type !== "link") return "notes_soft must be a symbolic link (ln -s)";
+            return true;
+        },
+        7: function () {
+            var f = node("/home/user/runme.sh");
+            if (!f || f.type !== "file") return "runme.sh not found — touch runme.sh first";
+            if (f.mode !== 492) return "permissions are " + f.mode.toString(8) + ", expected 754 (chmod 754 runme.sh)"; /* 754 octal = 492 decimal */
+            return true;
+        },
+        8: function () {
+            var dirs = ["workspace", "workspace/config", "workspace/scripts", "workspace/logs"];
+            for (var i = 0; i < dirs.length; i++) {
+                var d = node("/home/user/" + dirs[i]);
+                if (!d || d.type !== "dir") return dirs[i] + " directory missing";
+                if (d.mode !== 488) return dirs[i] + " permissions are " + d.mode.toString(8) + ", expected 750";
+            }
+            var files = ["workspace/config/settings.conf", "workspace/scripts/deploy.sh", "workspace/scripts/cleanup.sh"];
+            for (var j = 0; j < files.length; j++) {
+                var f = node("/home/user/" + files[j]);
+                if (!f || f.type !== "file") return files[j] + " missing";
+                if (f.mode !== 416) return files[j] + " permissions are " + f.mode.toString(8) + ", expected 640";
+            }
+            var hb = rawNode("/home/user/workspace/scripts/cleanup_backup");
+            var cl = node("/home/user/workspace/scripts/cleanup.sh");
+            if (!hb) return "cleanup_backup hard link missing (ln workspace/scripts/cleanup.sh workspace/scripts/cleanup_backup)";
+            if (hb.type === "link" || hb.inode !== cl.inode) return "cleanup_backup must be a HARD link to cleanup.sh (same inode)";
+            var sl = rawNode("/home/user/workspace/logs/deploy_log");
+            if (!sl) return "deploy_log symlink missing (ln -s ../scripts/deploy.sh workspace/logs/deploy_log)";
+            if (sl.type !== "link") return "deploy_log must be a SYMBOLIC link (ln -s)";
+            return true;
+        }
+    };
+
+    var passed = {};
+    document.querySelectorAll(".task-card").forEach(function (card) {
+        var id = card.getAttribute("data-task");
+        var btn = card.querySelector(".check");
+        var status = card.querySelector(".status");
+        btn.addEventListener("click", function () {
+            var res;
+            try { res = checks[id](); } catch (e) { res = "check error: " + e.message; }
+            if (res === true) {
+                status.textContent = "✔ PASSED";
+                status.className = "status pass";
+                passed[id] = true;
+                try {
+                    var done = JSON.parse(localStorage.getItem("sc-term-tasks") || "{}");
+                    done[id] = true;
+                    localStorage.setItem("sc-term-tasks", JSON.stringify(done));
+                } catch (e) {}
+                if (Object.keys(passed).length === 8) document.getElementById("all-done").style.display = "block";
+            } else {
+                status.textContent = "✘ " + res;
+                status.className = "status fail";
+            }
+        });
+    });
+
+    document.getElementById("reset-all").addEventListener("click", function () {
+        window.TERM.reset();
+        window.TERM.print("\n[filesystem reset]\n\n", "hint");
+        document.querySelectorAll(".task-card .status").forEach(function (s) { s.textContent = ""; s.className = "status"; });
+        passed = {};
+    });
+});
+</script>
+
+<div class="pager">
+<a href="oppe.html" data-dir="prev">← OPPE centre</a>
+<a href="index.html" data-dir="next">Home →</a>
+</div>
+</div>
+</body>
+</html>

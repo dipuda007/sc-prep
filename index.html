@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>System Commands Prep — Quiz 1 · OPPE · End Term</title>
+<link rel="stylesheet" href="style.css">
+<script>(function(){var t=localStorage.getItem("sc-theme");if(t==="dark"||(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-theme","dark");})();</script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<div class="topnav"><span>🐧 System Commands Prep — IITM BS (Diploma)</span></div>
+<div class="wrap">
+
+<h1>System Commands: zero → Quiz 1 → OPPE → End Term</h1>
+
+<p>You've never touched Linux. Fine — this app assumes exactly that. Work through the lessons
+<strong>in order</strong>, do every week's question bank, then hit the mock tests. Everything
+runs offline in your browser, progress is saved automatically, and the mock terminal lets you
+practise OPPE-style commands without installing anything.</p>
+
+<div id="progress-summary"></div>
+
+<div class="warn"><strong>Exam map (this term):</strong>
+<ul style="margin:6px 0 0">
+<li><strong>Quiz 1</strong> — Weeks 1–4 ONLY. Computer-based MCQ/MSQ/NAT, ~50 marks, ~17 questions. Nothing from Week 5 onwards appears.</li>
+<li><strong>OPPE</strong> — proctored terminal exam: write bash scripts graded by test cases. Practise typing, not reading!</li>
+<li><strong>End Term</strong> — full syllabus Weeks 1–11, 20 questions × 5 marks. Heavy on scripting, sed, awk, cron, tar.</li>
+</ul></div>
+
+<div class="tip"><strong>How to study:</strong> lesson → its question bank → next week. One
+week ≈ one sitting. After Week 4, take both Quiz-1 mocks under exam rules (60 min, no notes).
+Everything here teaches from first principles — if a page ever assumes something you don't
+know, the earlier page covers it.</div>
+
+<p class="phase">🎯 Stage 1 — Quiz 1 (Weeks 1–4 only)</p>
+<ul class="lesson-list">
+<li><a href="w1.html">Week 1: Linux, Terminal &amp; First Commands</a><span>VM, shell, pwd/ls/cd, filesystem tree, ls -l, permissions, chmod, inodes &amp; links, man.</span></li>
+<li><a href="qb1.html">Week 1 Question Bank</a><span>18 exam-style questions with full explanations.</span></li>
+<li><a href="w2.html">Week 2: Editors + Networking &amp; SSH</a><span>vi/nano/emacs/ed, search-replace, ping/traceroute/nslookup/netstat, SSH keys, scp.</span></li>
+<li><a href="qb2.html">Week 2 Question Bank</a><span>18 questions — editor combos and network matching drills.</span></li>
+<li><a href="w3.html">Week 3: Combining, Redirection, Processes, Packages</a><span>; &amp;&amp; ||, &gt; &gt;&gt; 2&gt; 2&gt;&amp;1, pipes, tee, head/tail, jobs, brace expansion, apt/dpkg.</span></li>
+<li><a href="qb3.html">Week 3 Question Bank</a><span>22 questions — the highest-weight Quiz 1 week.</span></li>
+<li><a href="w4.html">Week 4: Pattern Matching — Regex &amp; grep</a><span>BRE vs ERE, anchors, classes, quantifiers, backreferences, globs, cut. Quiz-1 checklist.</span></li>
+<li><a href="qb4.html">Week 4 Question Bank</a><span>18 questions — every regex trap from the real papers.</span></li>
+<li><a href="mock-q1-1.html">📝 Quiz 1 — MOCK TEST 1</a><span>30 questions, timed, auto-graded, every answer explained. Weeks 1–4 only.</span></li>
+<li><a href="mock-q1-2.html">📝 Quiz 1 — MOCK TEST 2</a><span>28 fresh questions modelled on the Oct-2025 paper.</span></li>
+</ul>
+
+<p class="phase">⌨️ Stage 2 — OPPE (hands-on scripting)</p>
+<ul class="lesson-list">
+<li><a href="w5.html">Week 5: Shell Variables</a><span>quoting, export, $? and exit codes, ${} parameter expansion, declare, arrays.</span></li>
+<li><a href="qb5.html">Week 5 Question Bank</a><span>17 questions on expansions and exit codes.</span></li>
+<li><a href="w6.html">Week 6: find, tar &amp; First Scripts</a><span>find predicates, tar/gzip, shebang, source vs ./, $@ vs $*, sort/uniq/wc/xargs.</span></li>
+<li><a href="qb6.html">Week 6 Question Bank</a><span>17 questions incl. the tar/gzip NAT traps.</span></li>
+<li><a href="w7.html">Week 7: Bash Scripting Core</a><span>tests, if/case (;; ;;&amp; ;&amp;), loops, shift, arithmetic, functions, getopts, heredoc.</span></li>
+<li><a href="qb7.html">Week 7 Question Bank</a><span>18 questions incl. real OPPE-style script tasks.</span></li>
+<li><a href="oppe.html">🖥️ OPPE Centre</a><span>Format, rules, strategy + worked solutions: real 2022/2024 OPPE problems + 12 practice sets.</span></li>
+<li><a href="terminal.html">💻 MOCK TERMINAL</a><span>Simulated bash in your browser with 8 auto-checked tasks — includes the real 2024 OPPE structure task.</span></li>
+</ul>
+
+<p class="phase">🏁 Stage 3 — End Term (full syllabus)</p>
+<ul class="lesson-list">
+<li><a href="w8.html">Week 8: cron &amp; sed</a><span>crontab fields, at, sed s///, addresses, -n/p/d/-i, pattern &amp; hold space.</span></li>
+<li><a href="qb8.html">Week 8 Question Bank</a><span>16 questions — every cron and sed pattern from real ETs.</span></li>
+<li><a href="w9.html">Week 9: awk</a><span>records/fields, NR NF FNR, patterns, associative arrays, printf, gsub.</span></li>
+<li><a href="qb9.html">Week 9 Question Bank</a><span>17 questions incl. the real counting-array ET questions.</span></li>
+<li><a href="w10.html">Week 10: git, Hardware, Prompt Strings</a><span>version control concepts, lsblk/lshw/dmidecode, PS1–PS4 escapes.</span></li>
+<li><a href="qb10.html">Week 10 Question Bank</a><span>12 questions incl. Makefile and PS1 ET repeats.</span></li>
+<li><a href="w11.html">Week 11: Managing Storage</a><span>LVM, RAID levels, df/du/mount, checksums for tamper-detection.</span></li>
+<li><a href="qb11.html">Week 11 Question Bank</a><span>10 questions — RAID maths and integrity checks.</span></li>
+<li><a href="mock-et-1.html">📝 End Term — MOCK TEST 1</a><span>20 × 5 marks, modelled question-for-question on the Dec-2025 paper.</span></li>
+<li><a href="mock-et-2.html">📝 End Term — MOCK TEST 2</a><span>20 × 5 marks, NAT-heavy like the Aug-2025 paper.</span></li>
+</ul>
+
+<h2>The night-before cheat rules</h2>
+<ul>
+<li>Permissions: r=4 w=2 x=1 · user|group|others · 754 = rwxr-xr--.</li>
+<li>Hard link = same inode; symlink = new inode pointing at a path.</li>
+<li><code>&gt;</code> overwrite, <code>&gt;&gt;</code> append, <code>2&gt;</code> errors, <code>2&gt;&amp;1</code> after the stdout redirect, pipe carries stdout only.</li>
+<li><code>&amp;&amp;</code> = if success, <code>||</code> = if failure, <code>;</code> = regardless.</li>
+<li>Lines m..n = <code>head -n | tail -(n-m+1)</code>.</li>
+<li>grep is BRE; egrep/grep -E for + ? | {} ; -P for \d and backrefs like (\d)\1.</li>
+<li>Anchors ^ $ decide "contains" vs "is exactly" — check them FIRST in every regex MCQ.</li>
+<li>cron: min hour dom mon dow · */12 = 120 runs/day.</li>
+<li>sed '/addr/s/old/new/g' — replace only on matching lines. -i modifies the file.</li>
+<li>awk: NR line no., NF field count, $NF last field, arr[$1]+=$2 to sum per key.</li>
+<li>"$*" = one string, "$@" = separate args · shift N eats N args · $# counts them.</li>
+<li>${v:-d} use default, ${v:=d} assign default, ${#v} length, ${v##*.} extension.</li>
+</ul>
+
+<p style="color:var(--muted);font-size:14px">Built from your course portal export (Weeks 1–11),
+real Quiz 1 papers (Mar 2026, Oct 2025), real End Term papers (Dec 2025, Aug 2025), graded
+assignments, and real OPPE problems (2022, May 2024). Works fully offline — just open
+index.html. <span id="app-settings-link"></span></p>
+<script>
+/* show the App Settings link only when running inside the desktop exe (localhost) */
+if (location.hostname === "127.0.0.1") {
+    document.getElementById("app-settings-link").innerHTML =
+        '· <a href="/_settings">⚙️ App settings / check for updates</a>';
+}
+</script>
+
+</div>
+</body>
+</html>

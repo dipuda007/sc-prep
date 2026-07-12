@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OPPE Centre — format, strategy &amp; worked problems</title>
+<link rel="stylesheet" href="style.css">
+<script>(function(){var t=localStorage.getItem("sc-theme");if(t==="dark"||(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-theme","dark");})();</script>
+<script src="app.js" defer></script>
+</head>
+<body data-track>
+<div class="topnav"><span><a href="index.html">🐧 SC Prep</a> OPPE Centre</span></div>
+<div class="wrap">
+
+<h1>OPPE Centre — Format, Strategy &amp; Worked Problems</h1>
+
+<h2>1. What the OPPE is</h2>
+<ul>
+<li>A <strong>proctored, hands-on exam</strong>: you get a Linux terminal (course-provided exam
+environment) and must <strong>write bash scripts</strong> that an automatic evaluation script
+grades against test cases.</li>
+<li>Typical paper: a few scripting tasks (often "attempt any 3 of 4"-style sections in past
+papers, 15 marks each; recent papers give 2–4 bigger tasks). Partial marks come from passing
+test cases.</li>
+<li>Everything from <strong>Weeks 1–9</strong> is fair game: file operations, permissions,
+links, redirection, grep/regex, variables, loops, conditionals, functions, sed, awk, sort/uniq.</li>
+</ul>
+<div class="warn"><strong>Non-negotiables during OPPE:</strong> read each problem statement TWICE;
+create files with the EXACT names asked (script.sh vs myscript.sh matters!); print EXACTLY what
+is asked (no extra echo, no "Please enter…" prompts unless asked); take input the way the
+problem says (stdin via <code>read</code> vs arguments $1 — they are different!).</div>
+
+<h2>2. How to practise for real</h2>
+<ol>
+<li>Open the <a href="terminal.html"><strong>Mock Terminal</strong></a> in this app — 8 guided
+tasks with automatic checking, zero setup.</li>
+<li>Then practise in a REAL shell: install <strong>WSL + Ubuntu</strong> on your Windows machine
+(<code>wsl --install</code> in an admin PowerShell), or use any online bash.</li>
+<li>Clone the community practice repo (BriskAM/SC-E) which has 12 OPPE-style problems with an
+evaluate script:<pre><code>git clone https://github.com/BriskAM/SC-E
+cd SC-E/oppe-practice-1
+cat readme.md      # the problem
+# write script.sh, then test yourself</code></pre></li>
+</ol>
+
+<h2>3. Worked problems from REAL OPPE papers</h2>
+
+<h3>Problem A (2022 OPPE1) — file present/absent</h3>
+<p>Read two lines from stdin: a directory name (in the current directory), then a filename.
+Print <code>present</code> if the file is inside that directory, else <code>absent</code>.</p>
+<pre><code>#!/bin/bash
+read dir
+read file
+if [[ -e "$dir/$file" ]]; then
+    echo present
+else
+    echo absent
+fi
+# one-liner version:  [[ -e "$dir/$file" ]] && echo present || echo absent</code></pre>
+<p><strong>Why:</strong> <code>read</code> takes stdin lines in order; <code>-e</code> tests
+existence of the joined path. Quote variables — filenames may contain spaces.</p>
+
+<h3>Problem B (2022 OPPE1) — create n numbered files</h3>
+<p>Read integer n from stdin; create directory <code>image_files</code> containing
+<code>image_1_rgb.txt</code> … <code>image_n_rgb.txt</code>.</p>
+<pre><code>#!/bin/bash
+read n
+mkdir image_files
+for (( i=1; i&lt;=n; i++ )); do
+    touch "image_files/image_${i}_rgb.txt"
+done</code></pre>
+<p><strong>Why:</strong> C-style loop over 1..n; <code>${i}</code> braces keep the filename
+unambiguous. Don't print anything — the evaluator lists the files itself.</p>
+
+<h3>Problem C (2022 OPPE1) — area and perimeter</h3>
+<p>Read side length of a square from stdin; print area then perimeter on separate lines
+(numbers only).</p>
+<pre><code>#!/bin/bash
+read s
+echo $(( s * s ))
+echo $(( 4 * s ))</code></pre>
+
+<h3>Problem D (May 2024 OPPE) — environment setup script</h3>
+<p>Create <code>setup_environment.sh</code> that builds:</p>
+<pre><code>workspace/
+├── config/   → settings.conf
+├── scripts/  → deploy.sh, cleanup.sh (+ hard link cleanup_backup)
+└── logs/     → symlink deploy_log → ../scripts/deploy.sh</code></pre>
+<p>Permissions: directories = user rwx, group r-x, others none (750); files = user rw, group r,
+others none (640).</p>
+<pre><code>#!/bin/bash
+mkdir -p workspace/config workspace/scripts workspace/logs
+touch workspace/config/settings.conf
+touch workspace/scripts/deploy.sh workspace/scripts/cleanup.sh
+ln -s ../scripts/deploy.sh workspace/logs/deploy_log
+ln workspace/scripts/cleanup.sh workspace/scripts/cleanup_backup
+chmod 750 workspace workspace/config workspace/scripts workspace/logs
+chmod 640 workspace/config/settings.conf workspace/scripts/deploy.sh workspace/scripts/cleanup.sh</code></pre>
+<p><strong>Why:</strong> rwx|r-x|--- = 750, rw-|r--|--- = 640. Relative symlink target
+(<code>../scripts/deploy.sh</code>) is evaluated FROM the link's folder. Hard link shares the
+inode, so its permissions follow cleanup.sh automatically.</p>
+
+<h3>Problem E (May 2024 OPPE) — arrays lower/upper</h3>
+<p>Roll-number files: 4-digit year + 6 hex chars (e.g. 20201f3acd), each name entirely lower or
+entirely uppercase. Build arrays <code>lower</code> (no uppercase letters) and
+<code>upper</code> (has uppercase) in <code>array.sh</code>.</p>
+<pre><code>#!/bin/bash
+lower=()
+upper=()
+for f in *; do
+    if [[ "$f" =~ [A-F] ]]; then
+        upper+=("$f")
+    else
+        lower+=("$f")
+    fi
+done</code></pre>
+<p><strong>Why:</strong> hex letters are a–f/A–F; a name with any uppercase hex letter belongs
+to upper. <code>arr+=(item)</code> appends.</p>
+
+<h2>4. The 12 community practice problems — with solutions</h2>
+<div class="tip">Try each one YOURSELF in the <a href="terminal.html">mock terminal</a> or WSL
+before opening the solution. The problem is the practice — the solution is just the check.</div>
+
+<div class="qa"><p class="q">P1. Run <code>run.sh</code>; print SUCCESS if it exits 0 else FAIL. It may lack execute permission, or not exist.</p>
+<p class="a"><pre><code>#!/bin/bash
+chmod u+x run.sh 2&gt;/dev/null
+if ./run.sh &amp;&gt;/dev/null; then echo SUCCESS
+else echo FAIL
+fi</code></pre>chmod first (ignore error if absent); &amp;&gt;/dev/null silences the script's own output; if tests the exit code. Missing file → ./run.sh fails → FAIL.</p></div>
+
+<div class="qa"><p class="q">P2. Create a link named <code>storage</code> to the directory whose path is in variable <code>DIR_PATH</code>.</p>
+<p class="a"><pre><code>#!/bin/bash
+ln -s "$DIR_PATH" storage</code></pre>Directories need SYMBOLIC links (hard links to dirs aren't allowed). Quote the variable.</p></div>
+
+<div class="qa"><p class="q">P3. Function <code>parent-of-parent</code> printing the grandparent directory of the argument (parent of / is /).</p>
+<p class="a"><pre><code>#!/bin/bash
+function parent-of-parent() {
+    dirname "$(dirname "$1")"
+}</code></pre>dirname strips the last path component; applying it twice = grandparent. dirname of / is / automatically.</p></div>
+
+<div class="qa"><p class="q">P4. Poem on stdin — (typical ask: count lines/words or extract lines; e.g. print number of lines containing "the").</p>
+<p class="a"><pre><code>#!/bin/bash
+grep -c "the" -    # '-' = read stdin; -c counts matching lines</code></pre>Pattern for all stdin tasks: your script's stdin IS the file — use cat, grep, awk directly without a filename (or with -).</p></div>
+
+<div class="qa"><p class="q">P5. Print 0 if the exact word "System" or "Commands" (case-sensitive) appears in stdin, else 1.</p>
+<p class="a"><pre><code>#!/bin/bash
+if grep -qw -e "System" -e "Commands"; then
+    echo 0
+else
+    echo 1
+fi</code></pre>-w whole word, -q quiet (exit code only), two -e patterns = OR. grep reads stdin because no file is given.</p></div>
+
+<div class="qa"><p class="q">P6. Extract the href link of every anchor tag in stdin.</p>
+<p class="a"><pre><code>#!/bin/bash
+grep -o 'href="[^"]*"' | sed 's/href="//; s/"$//'
+# or: sed -n 's/.*href="\([^"]*\)".*/\1/p'</code></pre>-o grabs just href="..."; sed strips the wrapper. [^"]* = anything up to the closing quote.</p></div>
+
+<div class="qa"><p class="q">P7. Echo "Success" + the three arguments if exactly 3 args passed; otherwise exit status 1.</p>
+<p class="a"><pre><code>#!/bin/bash
+if [ $# -eq 3 ]; then
+    echo "Success $1 $2 $3"
+else
+    exit 1
+fi</code></pre>$# = argument count; exit 1 sets the failure status the grader checks with $?.</p></div>
+
+<div class="qa"><p class="q">P8. Photos named YYYYMMDD_HHMMSS.jpg → move each into folder monthYear (e.g. Jan2021). No empty folders.</p>
+<p class="a"><pre><code>#!/bin/bash
+for f in *.jpg; do
+    [ -e "$f" ] || continue
+    d=$(date -d "${f:0:4}-${f:4:2}-${f:6:2}" +%b%Y)
+    mkdir -p "$d"
+    mv "$f" "$d/"
+done</code></pre>Slice the name (${f:0:4}=year …), feed to date -d, format %b%Y → Jan2021. mkdir -p only when a matching photo exists → no empty dirs.</p></div>
+
+<div class="qa"><p class="q">P9. From <code>ls -li</code> output on stdin: drop symlinks, keep ONE name per inode, sort by inode ascending.</p>
+<p class="a"><pre><code>#!/bin/bash
+grep -v '^ *[0-9]* l' | sort -n -k1,1 | awk '!seen[$1]++'</code></pre>Symlink lines have 'l' as the first permission char (field 2). sort -n on inode; awk's !seen[$1]++ keeps the first line per inode — the classic dedup idiom.</p></div>
+
+<div class="qa"><p class="q">P10. ASCII art: outer rectangle of *, inner rectangle of x → print a full-size rectangle of 0 the size of the outer one.</p>
+<p class="a"><pre><code>#!/bin/bash
+awk 'NR==1 { w = length($0) }
+     { n++ }
+     END { for (i = 1; i &lt;= n; i++) {
+             s = ""; for (j = 1; j &lt;= w; j++) s = s "0";
+             print s } }'</code></pre>Only the outer dimensions matter: width = length of line 1, height = line count; print h lines of w zeros.</p></div>
+
+<div class="qa"><p class="q">P11. Clean stdin (strip punctuation, lowercase, spaces→newlines), then print the 5th–10th most frequent words with counts.</p>
+<p class="a"><pre><code>#!/bin/bash
+tr -d '[:punct:]' | tr '[:upper:]' '[:lower:]' | tr ' ' '\n' |
+grep -v '^$' | sort | uniq -c | sort -nr | head -10 | tail -6</code></pre>tr does the three conversions IN THE STATED ORDER; sort|uniq -c counts; sort -nr ranks; head-10|tail-6 slices ranks 5–10.</p></div>
+
+<div class="qa"><p class="q">P12. Extract "colorname":[r, g, b, a] from HTML spans on stdin, output as "name":[r,g,b,a].</p>
+<p class="a"><pre><code>#!/bin/bash
+sed 's/&lt;[^&gt;]*&gt;//g' | tr -d ' ' | grep -o '"[a-z]*":\[[0-9]*,[0-9]*,[0-9]*,[0-9]*\]'</code></pre>First strip every HTML tag (sed), drop spaces, then grep -o the exact "name":[n,n,n,n] shape.</p></div>
+
+<h2>5. Exam-day checklist</h2>
+<ul>
+<li>Start every script with <code>#!/bin/bash</code>.</li>
+<li>Input: stdin (<code>read</code> / pipe into grep-awk) vs arguments (<code>$1</code>) — match the statement.</li>
+<li>Test with the SAMPLE input before submitting; also test edge cases (0, empty, missing file).</li>
+<li>Quote variables: <code>"$f"</code>, <code>"$dir/$file"</code>.</li>
+<li>Print ONLY what's asked. Extra output = failed test case.</li>
+<li>Know your rescue tools: <code>man cmd</code>, <code>cmd --help</code> are usually available.</li>
+<li>If a loop scares you, try the pipeline version (sort | uniq -c | sort -nr …) — many OPPE tasks are one-liners in disguise.</li>
+</ul>
+
+<div class="pager">
+<a href="mock-et-2.html" data-dir="prev">← ET Mock 2</a>
+<a href="terminal.html" data-dir="next">Mock Terminal →</a>
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 2 Question Bank — with explained answers</title>
+<link rel="stylesheet" href="style.css">
+<script>(function(){var t=localStorage.getItem("sc-theme");if(t==="dark"||(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-theme","dark");})();</script>
+<script src="app.js" defer></script>
+</head>
+<body data-track>
+<div class="topnav"><span><a href="index.html">🐧 SC Prep</a> Week 2 QB</span></div>
+<div class="wrap">
+
+<h1>Week 2 Question Bank — Editors + Networking/SSH</h1>
+
+<div class="qa"><p class="q">1. (Real Q1) Match the vi commands: 1. <code>:q!</code> 2. <code>:set number</code> 3. <code>:x</code> 4. <code>:!</code> — A. run terminal command B. save and quit C. display line numbers D. force exit without saving</p>
+<p class="a"><strong>1-D, 2-C, 3-B, 4-A.</strong> :q! discards and quits; :set number (≡ :se nu) shows numbers; :x ≡ :wq; :!cmd runs a shell command from vi.</p></div>
+
+<div class="qa"><p class="q">2. (Real Q1) Match emacs: 1. <code>M-&lt;</code> 2. <code>C-a</code> 3. <code>M-&gt;</code> 4. <code>C-e</code> — A. end of current line B. end of file C. beginning of current line D. beginning of file</p>
+<p class="a"><strong>1-D, 2-C, 3-B, 4-A.</strong> Meta (Alt) pair &lt; &gt; = whole file; Ctrl pair a e = current line.</p></div>
+
+<div class="qa"><p class="q">3. (Real Q1) Replace ALL occurrences of "Hello" with "Hi" in greetings.txt and save — correct sequence in vi AND nano?</p>
+<p class="a">vi: <code>:%s/Hello/Hi/g</code> then <code>:wq</code>. nano: <code>Ctrl+\</code>, type Hello ⏎, type Hi ⏎, press <code>A</code> (replace All), then <code>Ctrl+O</code> ⏎, <code>Ctrl+X</code>. Traps: <code>:s/Hello/Hi/</code> = first match of current line only; manually retyping in nano is not "the replace feature".</p></div>
+
+<div class="qa"><p class="q">4. In vi, what do <code>dd</code>, <code>5dd</code>, <code>dw</code>, <code>x</code> do?</p>
+<p class="a">dd deletes the current line; 5dd deletes 5 lines starting here; dw deletes from cursor to end of word; x deletes the single character under the cursor.</p></div>
+
+<div class="qa"><p class="q">5. (ET-style) File has lines OK/FAIL/PENDING/FAIL/OK/DONE/FAIL. Run <code>:g/FAIL/d</code> then <code>:v/OK/s/.*/CHECK/</code>. Final contents?</p>
+<p class="a"><strong>OK, CHECK, OK, CHECK.</strong> :g/FAIL/d deletes the three FAIL lines leaving OK, PENDING, OK, DONE. :v = "on lines NOT matching" → PENDING and DONE become CHECK.</p></div>
+
+<div class="qa"><p class="q">6. How do you open a file in emacs so it stays in the terminal, and how do you exit?</p>
+<p class="a"><code>emacs -nw file</code> (-nw = no window). Save: <code>C-x C-s</code>; exit: <code>C-x C-c</code>. (C-z only suspends.)</p></div>
+
+<div class="qa"><p class="q">7. In ed, you edited but typed <code>q</code> without <code>w</code>. What happened?</p>
+<p class="a">All changes lost — edits live in the buffer until <code>w</code> writes them. ed warns once (?); a second q force-quits. Same principle across ed/vi/nano.</p></div>
+
+<div class="qa"><p class="q">8. In ed, what do <code>5,6j</code>, <code>m0</code>, <code>%p</code> mean?</p>
+<p class="a">5,6j joins lines 5 and 6 into one; m0 moves the current line to the top (after "line 0"); %p prints all lines (% = 1,$).</p></div>
+
+<div class="qa"><p class="q">9. (GA-style) <code>readlink -f /usr/bin/pico</code> prints /usr/bin/nano. What does that tell you?</p>
+<p class="a">pico is a symbolic link that ultimately resolves to nano — readlink shows a symlink's target; -f follows the whole chain to the final absolute path.</p></div>
+
+<div class="qa"><p class="q">10. (Real Q1) Match: 1. ping 2. traceroute 3. nslookup 4. netstat — A. DNS lookup utility B. prints active network connections C. checks whether a remote machine is reachable D. shows hop-by-hop path</p>
+<p class="a"><strong>1-C, 2-D, 3-A, 4-B.</strong></p></div>
+
+<div class="qa"><p class="q">11. (Real Q1, MSQ) Which commands display your IP address and network interfaces? ping / ifconfig / netstat / ipconf / ip addr</p>
+<p class="a"><strong>ifconfig and ip addr.</strong> ping tests reachability, netstat shows connections/ports, "ipconf" doesn't exist (ipconfig is Windows).</p></div>
+
+<div class="qa"><p class="q">12. (Real Q1) What is the primary purpose of the SSH <em>private</em> key during authentication?</p>
+<p class="a">The client uses it to <strong>prove its identity to the server without sending the key itself</strong> (it signs a challenge). It is never transmitted; it doesn't encrypt all traffic by itself; the server's fingerprint is a different thing.</p></div>
+
+<div class="qa"><p class="q">13. Copy file "results.csv" from remote host 10.0.5.9 (user asha, in her home dir) into the current local folder?</p>
+<p class="a"><code>scp asha@10.0.5.9:results.csv .</code> — remote side is user@host:path, local target is <code>.</code>.</p></div>
+
+<div class="qa"><p class="q">14. (ET-style) Investigation order: B reachable? interface up? DNS working? port 80 open? SSH in? — give a sensible command for each.</p>
+<p class="a"><code>ping 192.168.10.20</code> → <code>ifconfig</code> (or ip a) → <code>dig name</code> (or nslookup) → <code>nmap 192.168.10.20 -p 80</code> → <code>ssh user@192.168.10.20</code>. Learn the tool→purpose mapping, then any sequencing question solves itself.</p></div>
+
+<div class="qa"><p class="q">15. Which ports: SSH, HTTP, HTTPS, DNS?</p>
+<p class="a">22, 80, 443, 53.</p></div>
+
+<div class="qa"><p class="q">16. (ET-style) Match editors by signature command: <code>:wq</code> / <code>^K^X</code>-style Ctrl combos with on-screen help / <code>,s/old/new/</code> line addressing / <code>M-x compile</code></p>
+<p class="a">vi / nano / ed / emacs. Each editor has a fingerprint: colon-commands = vi, Ctrl-shortcuts = nano, bare line addresses = ed, M-x = emacs.</p></div>
+
+<div class="qa"><p class="q">17. What is ~/.bashrc?</p>
+<p class="a">A config script bash reads on every (interactive non-login) shell start — aliases, PS1, PATH tweaks live here. Reload without reopening: <code>source ~/.bashrc</code>.</p></div>
+
+<div class="qa"><p class="q">18. Extract archive code3d.tar you just copied with scp?</p>
+<p class="a"><code>tar -xvf code3d.tar</code> — x extract, v verbose, f the file. If it were .tar.gz: <code>tar -xzvf</code>.</p></div>
+
+<div class="pager">
+<a href="w2.html" data-dir="prev">← Week 2 lesson</a>
+<a href="w3.html" data-dir="next">Week 3 lesson →</a>
+</div>
+</div>
+</body>
+</html>

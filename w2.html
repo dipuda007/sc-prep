@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 2 — Editors (vi, nano, emacs, ed) + Networking &amp; SSH</title>
+<link rel="stylesheet" href="style.css">
+<script>(function(){var t=localStorage.getItem("sc-theme");if(t==="dark"||(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-theme","dark");})();</script>
+<script src="app.js" defer></script>
+</head>
+<body data-track>
+<div class="topnav"><span><a href="index.html">🐧 SC Prep</a> Week 2</span></div>
+<div class="wrap">
+
+<h1>Week 2 — Command-Line Editors + Networking &amp; SSH</h1>
+
+<p>Week 2 has two halves: editing text files <em>inside</em> the terminal (vi, nano, emacs, ed)
+and talking to other machines (ping, ssh, scp…). Both are heavily tested in Quiz 1 —
+especially vi commands and the "match the network command" question.</p>
+
+<h2>1. Why terminal editors? Types of editors</h2>
+<table>
+<tr><th>Type</th><th>Examples</th></tr>
+<tr><td>Line editors</td><td><code>ed</code>, <code>ex</code> (improved ed) — present on almost every UNIX</td></tr>
+<tr><td>Terminal editors</td><td><code>pico</code>, <code>nano</code> (pico + features), <code>vi</code> (most popular), <code>emacs</code></td></tr>
+<tr><td>GUI editors</td><td>gedit, kate, kwrite, sublime, atom, brackets</td></tr>
+<tr><td>IDEs</td><td>eclipse, NetBeans, Bluefish</td></tr>
+</table>
+<p>Good editors share features: scrolling, navigation (char/word/line/pattern), insert/replace/
+delete, cut-copy-paste, search-replace, syntax highlighting, macros, plugins.</p>
+<div class="tip">Fun fact used in exams: <code>readlink -f /usr/bin/pico</code> →
+<code>/usr/bin/nano</code>, i.e. on Ubuntu "pico" is actually nano. <code>readlink</code>
+resolves symbolic links; <code>-f</code> gives the full final path.</div>
+
+<h2>2. vi — the one you MUST know</h2>
+<p>vi has <strong>two modes</strong>:</p>
+<ul>
+<li><strong>Command mode</strong> — keys are commands (start here; press <code>Esc</code> to come back)</li>
+<li><strong>Insert mode</strong> — keys type text. Enter with <code>i</code> (insert at cursor), <code>a</code> (append after cursor), <code>o</code> (open new line below).</li>
+</ul>
+
+<h3>Saving and quitting (asked every single term)</h3>
+<table>
+<tr><th>Command</th><th>Effect</th></tr>
+<tr><td><code>:w</code></td><td>write (save), stay in vi</td></tr>
+<tr><td><code>:wq</code></td><td>write and quit</td></tr>
+<tr><td><code>:x</code></td><td>write and quit (same as :wq)</td></tr>
+<tr><td><code>:q</code></td><td>quit (only if no unsaved changes)</td></tr>
+<tr><td><code>:q!</code></td><td>quit and <strong>discard</strong> changes (force)</td></tr>
+</table>
+
+<h3>Moving around (command mode)</h3>
+<table>
+<tr><th>Key</th><th>Moves to</th></tr>
+<tr><td><code>0</code></td><td>start of current line</td></tr>
+<tr><td><code>$</code></td><td>end of current line</td></tr>
+<tr><td><code>w</code> / <code>b</code></td><td>next word / previous word</td></tr>
+<tr><td><code>gg</code> or <code>1G</code> or <code>:0</code></td><td>first line of file</td></tr>
+<tr><td><code>G</code> or <code>:$</code></td><td>last line of file</td></tr>
+<tr><td><code>nG</code> or <code>:n</code></td><td>line n</td></tr>
+<tr><td><code>Ctrl+F / Ctrl+B</code></td><td>scroll forward / backward one screen</td></tr>
+<tr><td><code>Ctrl+D / Ctrl+U</code></td><td>scroll down / up half screen</td></tr>
+</table>
+
+<h3>Editing (command mode)</h3>
+<table>
+<tr><th>Key</th><th>Does</th></tr>
+<tr><td><code>x</code> / <code>Nx</code></td><td>delete character(s) under cursor</td></tr>
+<tr><td><code>dw</code> / <code>dNw</code></td><td>delete word(s)</td></tr>
+<tr><td><code>dd</code> / <code>Ndd</code></td><td>delete line(s)</td></tr>
+<tr><td><code>D</code></td><td>delete to end of line</td></tr>
+<tr><td><code>r</code> / <code>R</code></td><td>replace one char / keep replacing until Esc</td></tr>
+<tr><td><code>cw</code>, <code>cc</code>, <code>C</code></td><td>change word / line / to end of line</td></tr>
+<tr><td><code>yy</code> / <code>p</code></td><td>yank (copy) line / paste</td></tr>
+<tr><td><code>u</code></td><td>undo</td></tr>
+<tr><td><code>:se nu</code> / <code>:se nonu</code></td><td>show / hide line numbers (also <code>:set number</code>)</td></tr>
+<tr><td><code>:!cmd</code></td><td>run a terminal command from inside vi</td></tr>
+</table>
+
+<h3>Search &amp; replace (regex works!)</h3>
+<pre><code>/pattern          find next match
+:s/old/new/       replace FIRST match in CURRENT line
+:s/old/new/g      replace ALL matches in current line
+:%s/old/new/g     replace ALL matches in the WHOLE file   ← the exam favourite
+:g/pattern/d      delete every line matching pattern
+:v/pattern/s/.*/X/   on every line NOT matching pattern, replace whole line with X</code></pre>
+<div class="viva">Real Quiz 1 question: replace every "Hello" with "Hi" in the whole file →
+<code>:%s/Hello/Hi/g</code> then <code>:wq</code>. Distractor <code>:s/Hello/Hi/</code> only fixes
+the first occurrence on the current line. Real End-Term question: <code>:g/FAIL/d</code>
+deletes all FAIL lines, then <code>:v/OK/s/.*/CHECK/</code> turns every non-OK line into CHECK.</div>
+
+<h2>3. nano — the friendly one</h2>
+<p><code>nano filename</code>. Shortcuts are written on screen; <code>^</code> means Ctrl.</p>
+<table>
+<tr><th>Keys</th><th>Effect</th></tr>
+<tr><td><code>Ctrl+O</code>, Enter</td><td>write **O**ut = save</td></tr>
+<tr><td><code>Ctrl+X</code></td><td>exit (asks to save if modified)</td></tr>
+<tr><td><code>Ctrl+K</code> / <code>Ctrl+U</code></td><td>cut line / paste</td></tr>
+<tr><td><code>Ctrl+W</code></td><td>search (\"where is\")</td></tr>
+<tr><td><code>Ctrl+\</code></td><td>search &amp; replace — type old text, new text, then <code>A</code> = replace All</td></tr>
+<tr><td><code>Ctrl+G</code></td><td>help</td></tr>
+</table>
+
+<h2>4. emacs — one mode, chords</h2>
+<p>Open with <code>emacs -nw file</code> (<code>-nw</code> = no window → stays in terminal).
+Notation: <code>C-x</code> = Ctrl+x, <code>M-x</code> = Alt+x.</p>
+<table>
+<tr><th>Keys</th><th>Effect</th></tr>
+<tr><td><code>C-a</code> / <code>C-e</code></td><td>beginning / end of current <strong>line</strong></td></tr>
+<tr><td><code>M-&lt;</code> / <code>M-&gt;</code></td><td>beginning / end of <strong>file</strong></td></tr>
+<tr><td><code>C-p C-n C-b C-f</code></td><td>up / down / left / right</td></tr>
+<tr><td><code>M-b</code> / <code>M-f</code></td><td>previous / next word</td></tr>
+<tr><td><code>C-v</code> / <code>M-v</code></td><td>forward / back one screen</td></tr>
+<tr><td><code>C-s</code> / <code>C-r</code></td><td>search forward / backward</td></tr>
+<tr><td><code>C-k</code></td><td>cut ("kill") to end of line</td></tr>
+<tr><td><code>C-y</code></td><td>paste ("yank")</td></tr>
+<tr><td><code>C-x C-s</code></td><td>save</td></tr>
+<tr><td><code>C-x C-c</code></td><td>exit emacs</td></tr>
+</table>
+<div class="viva">Match-the-following favourite: <code>M-&lt;</code>=start of file,
+<code>M-&gt;</code>=end of file, <code>C-a</code>=start of line, <code>C-e</code>=end of line.
+Don't mix the line pair with the file pair!</div>
+
+<h2>5. ed — the ancient line editor</h2>
+<p><code>ed file.txt</code> prints the byte count and waits. Commands:
+<code>p</code> print current line, <code>a</code> append (finish with a single <code>.</code> on
+its own line), <code>d</code> delete, <code>s/old/new/</code> substitute,
+<code>5,6j</code> join lines 5–6, <code>m0</code> move current line to the top,
+<code>u</code> undo, <code>f</code> show filename, <code>w</code> write, <code>q</code> quit.
+Addresses: number = that line, <code>.</code> current, <code>$</code> last, <code>%</code> ≡
+<code>1,$</code> all lines, <code>/RE/</code> next matching line.</p>
+<div class="warn">Changes live in a <strong>buffer</strong> — nothing touches the file until you
+type <code>w</code>. Quit with <code>q</code> without <code>w</code> → changes lost. (Same
+buffer idea in vi/nano/emacs.)</div>
+
+<h2>6. Networking commands</h2>
+<table>
+<tr><th>Command</th><th>Purpose (memorise the one-liner)</th></tr>
+<tr><td><code>ping host</code></td><td>Is the remote machine <strong>reachable</strong>? (<code>-c 3</code> = send 3 packets)</td></tr>
+<tr><td><code>traceroute host</code></td><td>Show the <strong>hop-by-hop path</strong> packets take</td></tr>
+<tr><td><code>nslookup name</code> / <code>dig name</code></td><td><strong>DNS lookup</strong> — resolve name → IP (dig -x = reverse)</td></tr>
+<tr><td><code>host name</code></td><td>Simple DNS lookup</td></tr>
+<tr><td><code>netstat</code></td><td>Active <strong>network connections and open ports</strong></td></tr>
+<tr><td><code>ifconfig</code> / <code>ip addr</code> (also <code>ip a</code>)</td><td>Show <strong>IP address and network interfaces</strong></td></tr>
+<tr><td><code>nmap host</code></td><td>Scan which <strong>ports are open</strong> on a host (<code>-p 80</code> = test port 80)</td></tr>
+<tr><td><code>whois domain</code></td><td>Domain registration info</td></tr>
+</table>
+<div class="viva">Two real Quiz 1 questions: match ping/traceroute/nslookup/netstat with their
+uses; and "which commands display IP address + interfaces?" → <strong>ifconfig</strong> and
+<strong>ip addr</strong> (NOT ipconfig — that's Windows, and "ipconf" doesn't exist).</div>
+
+<h3>Ports you should recognise</h3>
+<table>
+<tr><th>Port</th><th>Service</th></tr>
+<tr><td>22</td><td>SSH</td></tr>
+<tr><td>80</td><td>HTTP</td></tr>
+<tr><td>443</td><td>HTTPS</td></tr>
+<tr><td>25</td><td>SMTP (mail)</td></tr>
+<tr><td>53</td><td>DNS</td></tr>
+<tr><td>21</td><td>FTP</td></tr>
+</table>
+
+<h2>7. SSH — secure shell</h2>
+<pre><code>ssh username@10.17.0.167        # log into a remote machine
+ssh-keygen                      # create a key pair (public + private)
+ssh-copy-id user@host           # install your public key on the server</code></pre>
+<ul>
+<li>Your <strong>public key</strong> goes on the server; your <strong>private key never leaves
+your machine</strong>.</li>
+<li>During authentication the client uses the private key to <em>prove its identity without
+sending the key itself</em>. ← exact MCQ from a real Quiz 1.</li>
+<li>Other remote-access routes: VPN, remote desktop (x2go, RDP), browser desktop (Apache Guacamole), TeamViewer/AnyDesk.</li>
+</ul>
+
+<h3>scp — copy files over SSH</h3>
+<pre><code># remote → local (note the colon!)
+scp gphani@10.17.0.167:Documents/code3d.tar .
+
+# local → remote
+scp report.pdf user@host:~/backups/</code></pre>
+
+<h3>tar — because scp examples always use it</h3>
+<pre><code>tar -cvf arch.tar folder/     # Create archive
+tar -xvf arch.tar             # eXtract archive
+tar -czf arch.tar.gz folder/  # create gzip-compressed archive
+tar -xzf arch.tar.gz          # extract gzip-compressed archive
+# c=create, x=extract, v=verbose, f=file name, z=gzip</code></pre>
+
+<h2>Check yourself</h2>
+<div class="qa"><p class="q">In vi, you made a mess and want to leave without saving. Keys?</p>
+<p class="a"><code>Esc</code> then <code>:q!</code> — force quit, discard changes.</p></div>
+<div class="qa"><p class="q">Replace all "cat" with "dog" in the whole file in vi?</p>
+<p class="a"><code>:%s/cat/dog/g</code> — % = all lines, g = all occurrences per line.</p></div>
+<div class="qa"><p class="q">Which key saves in nano? In emacs?</p>
+<p class="a">nano: <code>Ctrl+O</code> (then Enter). emacs: <code>C-x C-s</code>.</p></div>
+<div class="qa"><p class="q">Which command tells you the path packets take to a server?</p>
+<p class="a"><code>traceroute</code>. (ping only tells reachability + round-trip time.)</p></div>
+<div class="qa"><p class="q">What does <code>scp alice@srv:/var/log/app.log .</code> do?</p>
+<p class="a">Securely copies app.log from the remote machine srv (logged in as alice) into the current local directory (<code>.</code>).</p></div>
+
+<div class="pager">
+<a href="qb1.html" data-dir="prev">← Week 1 questions</a>
+<a href="qb2.html" data-dir="next">Week 2 questions →</a>
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 3 — Combining Commands, Redirection, Processes &amp; Packages</title>
+<link rel="stylesheet" href="style.css">
+<script>(function(){var t=localStorage.getItem("sc-theme");if(t==="dark"||(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-theme","dark");})();</script>
+<script src="app.js" defer></script>
+</head>
+<body data-track>
+<div class="topnav"><span><a href="index.html">🐧 SC Prep</a> Week 3</span></div>
+<div class="wrap">
+
+<h1>Week 3 — Combining Commands, Redirection, Processes &amp; Software</h1>
+
+<p>This is the highest-scoring week of Quiz 1: <code>&amp;&amp;</code> vs <code>||</code>,
+<code>&gt;</code> vs <code>2&gt;</code>, pipes, head/tail tricks and brace expansion appear in
+<em>every</em> paper. Slow down and learn this page cold.</p>
+
+<h2>1. Running several commands</h2>
+<table>
+<tr><th>Syntax</th><th>Rule</th></tr>
+<tr><td><code>cmd1 ; cmd2 ; cmd3</code></td><td>Run each one after another, <strong>regardless</strong> of success</td></tr>
+<tr><td><code>cmd1 &amp;&amp; cmd2</code></td><td>Logical AND — run cmd2 <strong>only if cmd1 succeeded</strong> (exit code 0)</td></tr>
+<tr><td><code>cmd1 || cmd2</code></td><td>Logical OR — run cmd2 <strong>only if cmd1 failed</strong> (exit code ≠ 0). "Plan B"</td></tr>
+<tr><td><code>(cmd1; cmd2)</code></td><td>Run in a <strong>subshell</strong> (child copy of the shell)</td></tr>
+</table>
+<ul>
+<li><strong>Exit code</strong>: every command finishes with a number. <code>0</code> = success,
+anything else = failure. Check the last command's code with <code>echo $?</code>.</li>
+<li>Chains read left to right: <code>a && b || c</code> → if a succeeds run b; if whatever ran
+last failed, run c.</li>
+</ul>
+<pre><code>ls && date            # date runs (ls succeeded)
+ls /blah || date      # date runs (ls failed)
+ls /blah ; date       # date runs anyway (; ignores failure)
+
+grep "baz" f.txt && grep "xyz" f.txt || grep "bar" f.txt
+# real ET question: prints baz (found), grep xyz fails, so || runs → prints bar.
+# Output: baz AND bar.</code></pre>
+<div class="viva">Statement check from a real paper: "in <code>cmd1 && cmd2</code>, cmd2 runs only
+if cmd1 exits successfully" — TRUE. "in <code>cmd1 || cmd2</code>, cmd2 runs only if cmd1 exits
+with failure" — TRUE. Both true.</div>
+
+<h3>Subshells</h3>
+<pre><code>echo $BASH_SUBSHELL          # 0  (main shell)
+(echo $BASH_SUBSHELL)        # 1  (one level deep)
+(ls; (date; echo $BASH_SUBSHELL))   # 2</code></pre>
+<ul>
+<li><code>(cd /tmp; ls)</code> — the <code>cd</code> happens in the subshell; your shell <strong>stays where it was</strong>.</li>
+<li>Variables set in a subshell are <strong>NOT visible</strong> to the parent.</li>
+<li><code>$(...)</code> (command substitution) also runs in a subshell.</li>
+</ul>
+
+<h2>2. Redirection — the exam goldmine</h2>
+<p>Every command has three streams (<strong>file descriptors</strong>):</p>
+<table>
+<tr><th>FD</th><th>Name</th><th>Default</th></tr>
+<tr><td>0</td><td>stdin</td><td>keyboard</td></tr>
+<tr><td>1</td><td>stdout</td><td>screen</td></tr>
+<tr><td>2</td><td>stderr</td><td>screen</td></tr>
+</table>
+<table>
+<tr><th>Syntax</th><th>Meaning</th></tr>
+<tr><td><code>cmd &gt; file</code></td><td>stdout → file (<strong>overwrite</strong>)</td></tr>
+<tr><td><code>cmd &gt;&gt; file</code></td><td>stdout → file (<strong>append</strong>)</td></tr>
+<tr><td><code>cmd 2&gt; file</code></td><td>stderr → file (output still on screen)</td></tr>
+<tr><td><code>cmd 2&gt;&gt; file</code></td><td>stderr → file, append</td></tr>
+<tr><td><code>cmd &gt; f1 2&gt; f2</code></td><td>output to f1, errors to f2 — order can be swapped when targets differ</td></tr>
+<tr><td><code>cmd &gt; file 2&gt;&amp;1</code></td><td>output to file, then errors to <em>wherever stdout points</em> = same file</td></tr>
+<tr><td><code>cmd &amp;&gt; file</code></td><td>bash shorthand: both stdout and stderr → file</td></tr>
+<tr><td><code>cmd &lt; file</code></td><td>stdin comes from file instead of keyboard</td></tr>
+<tr><td><code>cmd &gt; /dev/null</code></td><td>throw the output away (/dev/null = the bit bucket / sink)</td></tr>
+<tr><td><code>cmd 2&gt; /dev/null</code></td><td>hide error messages</td></tr>
+</table>
+<div class="warn">Traps that cost marks:
+<ul>
+<li><code>2&gt;&amp;1</code> has <strong>no spaces</strong>. And it must come <em>after</em> the stdout redirect: <code>cmd &gt; f 2&gt;&amp;1</code> ✔, <code>cmd 2&gt;&amp;1 &gt; f</code> ✘ (errors go to the old stdout = screen).</li>
+<li><code>cmd &gt; f 2&gt; f</code> (same file twice) corrupts — never correct in an MCQ.</li>
+<li>"Save normal output, append errors" → <code>cmd &gt; out.txt 2&gt;&gt; err.txt</code> (real Quiz 1 answer).</li>
+<li>"Show output on screen, only errors to file" → <code>cmd 2&gt; err.txt</code> (real Quiz 1 answer).</li>
+</ul></div>
+
+<h3>Pipes</h3>
+<pre><code>cmd1 | cmd2        # stdout of cmd1 becomes stdin of cmd2
+ls -1 /usr/bin | wc -l        # count files in /usr/bin
+cat f.txt | sort | uniq       # chains can be long
+cmd1 | tee copy.txt           # tee splits: writes to file AND passes through to screen</code></pre>
+<ul>
+<li>Only <strong>stdout</strong> travels through a pipe; stderr of both commands still goes to the screen.</li>
+<li>To pipe errors too: <code>cmd 2&gt;&amp;1 | next</code>.</li>
+<li><strong>Order matters</strong>: <code>cat f &gt; out.txt | grep x</code> — the redirect grabs the output first, so grep receives <em>nothing</em> (real ET question).</li>
+</ul>
+
+<h3>head + tail = print lines m…n</h3>
+<pre><code>head -n 5 file        # first 5 lines (head -5 same)
+tail -n 3 file        # last 3 lines
+# Lines 5 to 11 (7 lines):
+cat file | head -11 | tail -7      # first 11, then last 7 of those  ← real Quiz 1</code></pre>
+
+<h2>3. Process management</h2>
+<table>
+<tr><th>Command / key</th><th>Purpose</th></tr>
+<tr><td><code>ps</code></td><td>List processes in this shell; <code>ps -f</code> full format (shows PID and PPID = parent); <code>ps --forest</code> tree view; <code>ps -e</code> all processes</td></tr>
+<tr><td><code>top</code></td><td>Live task manager (quit with <code>q</code>)</td></tr>
+<tr><td><code>sleep 20</code></td><td>Do nothing for 20 seconds (test dummy)</td></tr>
+<tr><td><code>cmd &amp;</code></td><td>Start in the <strong>background</strong> — prompt stays usable</td></tr>
+<tr><td><code>jobs</code></td><td>List background/suspended jobs of this shell</td></tr>
+<tr><td><code>fg</code></td><td>Bring job to foreground</td></tr>
+<tr><td><code>Ctrl+Z</code></td><td><strong>Suspend</strong> (pause) the foreground process</td></tr>
+<tr><td><code>Ctrl+C</code></td><td><strong>Kill</strong> the foreground process</td></tr>
+<tr><td><code>kill PID</code></td><td>Ask process to terminate; <code>kill -9 PID</code> force-kill</td></tr>
+<tr><td><code>coproc cmd</code></td><td>Run cmd asynchronously in a subshell (keeps prompt)</td></tr>
+<tr><td><code>history</code></td><td>Commands you've typed; <code>!!</code> reruns the last one, <code>!n</code> reruns number n</td></tr>
+<tr><td><code>echo $-</code></td><td>Current shell flags, e.g. <code>himBHs</code> (H=history enabled, B=brace expansion, i=interactive)</td></tr>
+</table>
+
+<h3>Brace expansion (memorise — appears as NAT!)</h3>
+<pre><code>echo a{b,c,d}e      →  abe ace ade
+echo {a..e}         →  a b c d e
+echo {1..5}         →  1 2 3 4 5
+echo {A..C}{1..2}   →  A1 A2 B1 B2 C1 C2
+touch report{2..10}.txt   # creates report2.txt … report10.txt (9 files)
+mkdir test-{0..3}         # creates 4 directories</code></pre>
+<div class="viva">Real NAT: <code>mkdir test-{0..3} &amp;&amp; mkdir test-{4..6} || mkdir
+test-{7..10}</code> → 4 + 3 created, <code>||</code> part skipped (previous succeeded) →
+<strong>7 directories</strong>. Another: <code>mkdir -p Project{1..2}/Module{1..3}</code> →
+2 projects + 6 modules = <strong>8 directories</strong>.</div>
+
+<h2>4. Software management (apt, dpkg)</h2>
+<h3>Concepts</h3>
+<ul>
+<li>Package managers install/update/remove software, resolve <strong>dependencies</strong>, verify <strong>signatures/checksums</strong>, and can look up "which package owns this file".</li>
+<li>Two package families: <strong>DEB</strong> (Debian, Ubuntu, Mint) and <strong>RPM</strong> (Red Hat, Fedora, CentOS, SUSE).</li>
+<li><code>lsb_release -a</code> → your Ubuntu version/codename. <code>uname -m</code> → architecture (x86_64…).</li>
+<li>Checksums: <code>md5sum f</code>, <code>sha1sum f</code>, <code>sha256sum f</code> — tiny file change ⇒ totally different checksum. Used to verify downloads.</li>
+<li>Package priorities: required &gt; important &gt; standard &gt; optional &gt; extra.</li>
+</ul>
+
+<h3>sudo</h3>
+<ul>
+<li><code>sudo</code> = "Superuser do" — run one command with admin rights.</li>
+<li>Allowed users are listed in <code>/etc/sudoers</code> (view with <code>sudo cat /etc/sudoers</code>).</li>
+<li>Failed sudo attempts are logged in <code>/var/log/auth.log</code>.</li>
+<li>Repo URLs live in <code>/etc/apt/sources.list</code> (Ubuntu) and <code>/etc/apt/sources.list.d/</code> (third-party).</li>
+</ul>
+
+<h3>apt-get / apt-cache commands</h3>
+<table>
+<tr><th>Command</th><th>Does</th></tr>
+<tr><td><code>sudo apt-get update</code></td><td>Refresh the package <strong>index/cache</strong> (does not upgrade anything)</td></tr>
+<tr><td><code>sudo apt-get upgrade</code></td><td>Upgrade installed packages (run update first)</td></tr>
+<tr><td><code>sudo apt-get install pkg</code></td><td>Install (or upgrade) a package</td></tr>
+<tr><td><code>sudo apt-get reinstall pkg</code></td><td>Force reinstall (fix corruption)</td></tr>
+<tr><td><code>sudo apt-get remove pkg</code></td><td>Uninstall, <strong>keep config files</strong></td></tr>
+<tr><td><code>sudo apt-get purge pkg</code></td><td>Uninstall <strong>including configuration</strong></td></tr>
+<tr><td><code>sudo apt-get autoremove</code></td><td>Remove now-unneeded dependency packages</td></tr>
+<tr><td><code>sudo apt-get clean</code></td><td>Delete downloaded .deb cache files</td></tr>
+<tr><td><code>apt-cache search word</code></td><td>Search available packages (not necessarily installed)</td></tr>
+<tr><td><code>apt-cache show pkg</code></td><td>Details of a package (section, priority…)</td></tr>
+<tr><td><code>apt-cache pkgnames</code></td><td>List package names</td></tr>
+</table>
+
+<h3>dpkg — the low level tool</h3>
+<table>
+<tr><th>Command</th><th>Does</th></tr>
+<tr><td><code>sudo dpkg -i file.deb</code></td><td>Install a downloaded .deb (no dependency resolution!)</td></tr>
+<tr><td><code>dpkg -l pattern</code></td><td>List packages matching pattern</td></tr>
+<tr><td><code>dpkg -L pkg</code></td><td>List files installed by a package</td></tr>
+<tr><td><code>dpkg -S /path/file</code></td><td>Which package owns this file</td></tr>
+<tr><td><code>dpkg --verify pkg</code></td><td>Check if package files were modified ← real ET MCQ</td></tr>
+</table>
+<div class="viva">apt vs dpkg: <strong>dpkg does NOT handle dependencies</strong>; apt-get sits on
+top of dpkg and resolves them. remove vs purge: purge also deletes config files.</div>
+
+<h2>Check yourself</h2>
+<div class="qa"><p class="q">What prints: <code>ls /nope && echo A || echo B</code>?</p>
+<p class="a">ls fails → A skipped → <code>||</code> triggers → prints <strong>B</strong> (after ls's error message on stderr).</p></div>
+<div class="qa"><p class="q">Save output to o.txt and errors to e.txt — command?</p>
+<p class="a"><code>cmd &gt; o.txt 2&gt; e.txt</code> (order of the two redirects doesn't matter here since targets differ).</p></div>
+<div class="qa"><p class="q">Print lines 8–12 of file.txt?</p>
+<p class="a"><code>head -12 file.txt | tail -5</code> — take first 12, keep last 5 = lines 8..12.</p></div>
+<div class="qa"><p class="q"><code>echo {X..Z}{1..2}</code> outputs?</p>
+<p class="a"><code>X1 X2 Y1 Y2 Z1 Z2</code> — every combination, left varies slowest.</p></div>
+<div class="qa"><p class="q">Difference between <code>Ctrl+C</code> and <code>Ctrl+Z</code>?</p>
+<p class="a">Ctrl+C terminates the foreground process; Ctrl+Z suspends (pauses) it — resume with <code>fg</code> (or list with <code>jobs</code>).</p></div>
+<div class="qa"><p class="q">Which apt command removes a package together with its config files?</p>
+<p class="a"><code>sudo apt-get purge pkg</code>.</p></div>
+
+<div class="pager">
+<a href="qb2.html" data-dir="prev">← Week 2 questions</a>
+<a href="qb3.html" data-dir="next">Week 3 questions →</a>
+</div>
+</div>
+</body>
+</html>

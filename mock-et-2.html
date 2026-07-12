@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>End Term Mock Test 2 (100 marks)</title>
+<link rel="stylesheet" href="style.css">
+<script>(function(){var t=localStorage.getItem("sc-theme");if(t==="dark"||(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-theme","dark");})();</script>
+<script src="app.js" defer></script>
+<script src="quiz.js" defer></script>
+</head>
+<body data-track>
+<div class="topnav"><span><a href="index.html">🐧 SC Prep</a> ET Mock 2</span></div>
+<div class="wrap">
+<h1>End Term — Mock Test 2</h1>
+<p>Full syllabus, 20 questions, 100 marks, modelled on the Aug-2025 QDF3 paper (which had more
+NAT questions and a man-page comprehension). 120 minutes.</p>
+<div id="quiz-root"></div>
+
+<script>
+window.QUIZ = {
+key: "mock-et-2",
+minutes: 120,
+questions: [
+{type:"mcq", marks:5, week:4,
+ q:"Output of:<pre><code>echo -e \"one\\ntwo\\nthree\" | grep -o \"t.*\"</code></pre>",
+ opts:["two","three","two and three on separate lines","two\\nthree as one line"],
+ ans:2,
+ expl:"echo -e makes 3 lines. grep -o prints only the matched part, one per line: line 'two' → 'two'; line 'three' → 'three'."},
+
+{type:"mcq", marks:5, week:2,
+ q:"Determine in order: (1) Server B reachable, (2) B has valid IP/interface, (3) DNS resolution works, (4) web port 80 open on B, (5) SSH into B. Correct command sequence?",
+ opts:["dig B; ifconfig B; ping -c 3 A; nmap -sU B; ssh A",
+       "nmap -sP net; ip a; dig -x B; telnet B 80; scp file user@B:~",
+       "ping B; ifconfig; dig name; nmap B -p 80; ssh user@B",
+       "ping A; ip r; host B; nmap -O B; ssh-copy-id user@B"],
+ ans:2,
+ expl:"Reachability=ping, interface=ifconfig (run ON the machine), DNS=dig/nslookup, port check=nmap -p 80, remote login=ssh user@host. Others jumble targets and purposes."},
+
+{type:"mcq", marks:5, week:2,
+ q:"Match editor ↔ signature command: 1. <code>:wq</code> 2. <code>^K^X</code> (Ctrl+K, Ctrl+X) 3. <code>,s/old/new/</code> 4. <code>M-x compile</code> — A. vi B. nano C. ed D. emacs",
+ opts:["1-A, 2-B, 3-D, 4-C","1-B, 2-A, 3-C, 4-D","1-C, 2-B, 3-A, 4-D","1-A, 2-B, 3-C, 4-D"],
+ ans:3,
+ expl:"Colon commands = vi; Ctrl shortcuts = nano; bare line-address substitute = ed; M-x anything = emacs."},
+
+{type:"mcq", marks:5, week:3,
+ q:"You suspect a configuration file of package nginx was modified manually. Verify WITHOUT reinstalling/removing:",
+ opts:["<code>dpkg -S /etc/nginx/nginx.conf</code>","<code>apt list --installed</code>","<code>dpkg --verify nginx</code>","<code>apt-cache show nginx</code>"],
+ ans:2,
+ expl:"--verify compares installed files against recorded checksums. -S only says which package owns the file; the others print metadata."},
+
+{type:"mcq", marks:5, week:4,
+ q:"numbers.txt has numeric strings. Find lines where any digit repeats exactly twice consecutively (1123, 4456):",
+ opts:["<code>grep -P '(\\d)\\1' numbers.txt</code>","<code>grep -E '(\\d)\\1' numbers.txt</code>","<code>grep '(\\d)\\1' numbers.txt</code>","<code>awk '/(\\d)\\1/' numbers.txt</code>"],
+ ans:0,
+ expl:"\\d and reliable backreferences in this form need PCRE → grep -P. ERE/BRE lack \\d; awk's ERE engine doesn't support backreferences."},
+
+{type:"mcq", marks:5, week:10,
+ q:"Makefile:<pre><code>all: compile link\ncompile:\n\tgcc -c main.c\nlink:\n\tgcc main.o -o app</code></pre>main.c updated recently, main.o exists, no files named compile/link. Running <code>make</code>:",
+ opts:["Only link runs","Both compile and link run","Nothing runs since main.o exists","Only compile runs"],
+ ans:1,
+ expl:"compile and link aren't real files → always considered out of date → both run (all depends on both)."},
+
+{type:"mcq", marks:5, week:9,
+ q:"Which gawk statement correctly uses a backreference to find repeated words (POSIX classes + match array)?",
+ opts:["<code>gawk '{ if ($0 ~ /(\\w+)\\s+\\1/) print }' notes.txt</code>",
+       "<code>gawk 'match($0, /([[:alnum:]]+)[[:space:]]+\\1/, a) { print }' notes.txt</code>",
+       "<code>gawk '{ if ($0 ~ /\\b(\\w+) \\1\\b/) print }' notes.txt</code>",
+       "<code>gawk 'match($0, /(\\w+) \\1/, a) { print }' notes.txt</code>"],
+ ans:1,
+ expl:"Exam's expected answer: POSIX character classes with gawk's 3-argument match() capturing into array a. \\w/\\s are PCRE-style shorthands, not POSIX ERE."},
+
+{type:"mcq", marks:5, week:7,
+ q:"Script:<pre><code>#!/bin/bash\necho \"$1\"\nshift 2\necho \"$1\"</code></pre>Run: <code>./script.sh red green blue yellow</code>. Output?",
+ opts:["red and green","red and blue","green and yellow","red and yellow"],
+ ans:1,
+ expl:"First echo: red. shift 2 discards red, green → blue becomes $1."},
+
+{type:"mcq", marks:5, week:9,
+ q:"log.txt:<pre><code>192.168.0.1 GET\n192.168.0.2 GET\n192.168.0.1 POST\n192.168.0.3 GET\n192.168.0.1 PUT\n192.168.0.2 GET</code></pre>Output of <code>awk '{count[$1]++} END{for (ip in count) if (count[ip] &gt; 2) print ip, count[ip]}' log.txt</code>?",
+ opts:["192.168.0.1 3","192.168.0.2 2","192.168.0.3 1","Both 192.168.0.1 3 and 192.168.0.2 2"],
+ ans:0,
+ expl:"Counts: .1→3, .2→2, .3→1. Strictly greater than 2 → only .1."},
+
+{type:"mcq", marks:5, week:9,
+ q:"What does this print?<pre><code>awk 'BEGIN{RS=\"\"; FS=\"\\n\"} {print $1}' file.txt</code></pre>",
+ opts:["First line of each paragraph","All blank lines","Entire file in one line","First field of each line"],
+ ans:0,
+ expl:"RS=\"\" → paragraph mode (blank-line separated records); FS=\"\\n\" → fields are lines; $1 = first line of each paragraph."},
+
+{type:"msq", marks:5, week:8,
+ q:"Which commands print the FIRST 10 lines of file.txt?",
+ opts:["<code>sed -n '1,10p' file.txt</code>","<code>sed 10q file.txt</code>","<code>awk 'NR &lt;= 10' file.txt</code>","<code>cat -n 10 file.txt</code>"],
+ ans:[0,1,2],
+ expl:"sed -n 1,10p prints only that range; sed 10q prints each line and quits after printing line 10; awk NR<=10 uses the default print action. cat -n numbers lines — '10 file.txt' would be treated as filenames."},
+
+{type:"msq", marks:5, week:4,
+ q:"Print only the NAMES of all .txt files (current dir, no subdirs) that do NOT contain the word \"error\":",
+ opts:["<code>grep -L \"error\" *.txt</code>","<code>grep -v \"error\" *.txt</code>","<code>grep -L \"error\" -- *.txt</code>","<code>find . -name \"*.txt\" | xargs grep -L \"error\"</code>"],
+ ans:[0,2,3],
+ expl:"-L = files WITHOUT a match (names only). -v prints non-matching LINES, not names. -- just ends option parsing; xargs feeds the found files to grep -L."},
+
+{type:"msq", marks:5, week:3,
+ q:"Which statements about subshells are true?",
+ opts:["<code>(cd /tmp; ls)</code> runs in a subshell",
+       "<code>cd /tmp; ls</code> runs in a subshell",
+       "Variables set in a subshell are visible to the parent shell",
+       "Commands inside <code>$(...)</code> are executed in a subshell"],
+ ans:[0,3],
+ expl:"Parentheses and command substitution spawn subshells; a bare command list runs in the current shell; subshell variables never propagate up."},
+
+{type:"msq", marks:5, week:11,
+ q:"Admin suspects /etc/ssh/sshd_config was tampered with. She has backup sshd_config.bak and stored SHA256 hash original_hash.txt. Which commands help detect tampering?",
+ opts:["<code>sha256sum /etc/ssh/sshd_config &gt; new_hash.txt &amp;&amp; diff new_hash.txt original_hash.txt</code>",
+       "<code>cmp /etc/ssh/sshd_config sshd_config.bak</code>",
+       "<code>stat /etc/ssh/sshd_config</code>",
+       "<code>sha256sum -c original_hash.txt</code>",
+       "<code>md5sum /etc/ssh/sshd_config &gt; /dev/null</code>"],
+ ans:[0,1,3],
+ expl:"Hash-compare, byte-compare with backup, or sha256sum -c verification all reveal content changes. stat shows only metadata; discarding a hash to /dev/null checks nothing."},
+
+{type:"msq", marks:5, week:6,
+ q:"List all regular files in /var/log modified more than 7 days ago AND larger than 5MB:",
+ opts:["<code>find /var/log -type f -mtime +7 -size +5M</code>",
+       "<code>find /var/log -size +5M -mtime +7 -type f</code>",
+       "<code>find /var/log -type f -mmin +10080 -size +5M</code>",
+       "<code>find /var/log -mtime -7 -size -5M -type f</code>"],
+ ans:[0,1,2],
+ expl:"Predicate order is irrelevant (AND). 10080 min = 7 days. Option 4 reverses both comparisons."},
+
+{type:"nat", marks:5, week:6,
+ q:"Empty folder. Run:<pre><code>echo \"hello world\" &gt; file.txt\ngzip file.txt\nls | grep file | wc -l</code></pre>Output?",
+ ans:"1",
+ expl:"gzip REPLACES file.txt with file.txt.gz → exactly one name matches 'file'."},
+
+{type:"nat", marks:5, week:8,
+ q:"Crontab entry: <code>*/12 * * * *</code> — how many times does the job run in a day?",
+ ans:"120",
+ expl:"Every 12 minutes → 5 times/hour × 24 hours = 120."},
+
+{type:"nat", marks:5, week:9,
+ q:"file.txt:<pre><code>a a a\nb b\nc c c c</code></pre>Output of <code>awk '{print NF}' file.txt | paste -sd+ - | bc</code>?",
+ ans:"9",
+ expl:"NF per line: 3, 2, 4. paste -sd+ joins → 3+2+4. bc evaluates → 9."},
+
+{type:"nat", marks:5, week:7,
+ q:"Script:<pre><code>#!/bin/bash\nset -- apple banana cherry date\nshift 2\necho \"$#\"</code></pre>Numeric output?",
+ ans:"2",
+ expl:"set -- installs 4 positional parameters; shift 2 discards two → cherry, date remain → $# = 2."},
+
+{type:"nat", marks:5, week:6,
+ q:"<code>tar -xzf archive.tar.gz</code> extracts 5 directories, each containing 4 files. Total items extracted?",
+ ans:"25",
+ expl:"5 directories + 5×4 files = 25 items."}
+]};
+</script>
+
+<div class="pager">
+<a href="mock-et-1.html" data-dir="prev">← ET Mock 1</a>
+<a href="oppe.html" data-dir="next">OPPE centre →</a>
+</div>
+</div>
+</body>
+</html>

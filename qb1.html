@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 1 Question Bank — with explained answers</title>
+<link rel="stylesheet" href="style.css">
+<script>(function(){var t=localStorage.getItem("sc-theme");if(t==="dark"||(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-theme","dark");})();</script>
+<script src="app.js" defer></script>
+</head>
+<body data-track>
+<div class="topnav"><span><a href="index.html">🐧 SC Prep</a> Week 1 QB</span></div>
+<div class="wrap">
+
+<h1>Week 1 Question Bank</h1>
+<p>Click a question to reveal the answer. Try to answer OUT LOUD before opening — that's what
+makes it stick. Sources: graded assignments + real Quiz 1 papers.</p>
+
+<div class="qa"><p class="q">1. (GA) The option used with <code>ls</code> to display hidden files is ______ (no hyphen).</p>
+<p class="a"><strong>a</strong> — <code>ls -a</code> shows all files; hidden = names starting with a dot.</p></div>
+
+<div class="qa"><p class="q">2. (GA) Which directory contains host-specific system configuration files? (a) /bin (b) /opt (c) /media (d) /etc</p>
+<p class="a"><strong>(d) /etc</strong> — the standard home of configuration (passwd, apt sources, ssh config…). /bin = binaries, /opt = optional software, /media = removable drives.</p></div>
+
+<div class="qa"><p class="q">3. (GA) The first column of <code>ls -l</code> output represents? (a) user name (b) group name (c) type of file and permissions (d) number of hard links</p>
+<p class="a"><strong>(c)</strong> — e.g. <code>drwxr-xr-x</code>: first char = type (d), then 9 permission chars. Hard-link count is the SECOND column, then owner, then group.</p></div>
+
+<div class="qa"><p class="q">4. (GA, MSQ) Given:<br><code>drwxr-xr-x 1 runner runner 0 Dec 20 abc.ab</code><br><code>-rw-r--r-- 1 runner runner 16 Sep 23 main.sh</code><br>Which are true?<br>A. All users can execute the file abc.ab &nbsp;B. All users can cd into abc.ab &nbsp;C. All users can edit contents of abc.ab &nbsp;D. All users can list contents of abc.ab &nbsp;E. Only the owner can read main.sh &nbsp;F. All users can read main.sh</p>
+<p class="a"><strong>B, D and F.</strong> abc.ab is a <em>directory</em> (d…) with r-x for group and others → everyone can cd (x) and list (r), but only owner can write (create/delete inside) → C false, and "execute the file" mis-describes a directory → A false as worded. main.sh is rw-r--r-- → everyone can read → F true, E false.</p></div>
+
+<div class="qa"><p class="q">5. (GA) chmod so that owner = full, group = read+execute, others = read only?</p>
+<p class="a"><strong>chmod 754 myfile.sh</strong> — 7 = rwx, 5 = r-x, 4 = r--.</p></div>
+
+<div class="qa"><p class="q">6. (Real Q1) After <code>chmod 554 file1.txt</code>, what is allowed?</p>
+<p class="a">Owner r-x, group r-x, others r-- → owner and group can <strong>read and execute</strong>, others can only <strong>read</strong>. Nobody can write — not even the owner (until they chmod again).</p></div>
+
+<div class="qa"><p class="q">7. (Real Q1, NAT) <code>touch project.doc; ln project.doc project_copy; ln -s project.doc project_link; ln project_copy project_backup</code> — how many inodes exist?</p>
+<p class="a"><strong>2.</strong> Hard links (project_copy, project_backup) share project.doc's inode — that's 1. The symlink project_link is its own small file with its own inode — that's 2. Hard link = same inode; symlink = new inode pointing to a path.</p></div>
+
+<div class="qa"><p class="q">8. (Real Q1) <code>touch data.txt; ln data.txt hardlink_data; ln -s data.txt softlink_data</code> — which statement about inodes is correct?</p>
+<p class="a">hardlink_data and data.txt <strong>share the same inode</strong>; softlink_data has a <strong>different</strong> inode. Never "all three same", never "all three different".</p></div>
+
+<div class="qa"><p class="q">9. (GA, MSQ) file1 and file2 exist in home. Which are true about links?<br>a. <code>ln file1 file2</code> creates a soft link &nbsp;b. file1 and file2 have different inode numbers &nbsp;c. <code>ln -s file1 file2</code> makes file2 a symlink of file1 &nbsp;d. a symlink still works after the source is removed/moved</p>
+<p class="a"><strong>b and c.</strong> <code>ln</code> without -s makes a HARD link (a false). Two separate existing files naturally have different inodes (b true). -s creates the symlink (c true). Delete/move the target and the symlink dangles → d false.</p></div>
+
+<div class="qa"><p class="q">10. (GA) What does <code>date myfile.txt</code> output?</p>
+<p class="a">An <strong>error</strong> — <code>date</code> doesn't take a file argument like that: "date: invalid date 'myfile.txt'". (To change a file's timestamp you'd use <code>touch</code>.)</p></div>
+
+<div class="qa"><p class="q">11. Which command tells you what type of content a file has (script, image, text…)?</p>
+<p class="a"><code>file filename</code> — e.g. "Bourne-Again shell script" or "PNG image data". The extension is irrelevant to Linux.</p></div>
+
+<div class="qa"><p class="q">12. (GA) <code>apropos</code> is equivalent to…? (a) man -f (b) ls -l (c) man -k (d) alias</p>
+<p class="a"><strong>(c) man -k</strong> — both search command names AND short descriptions for a keyword.</p></div>
+
+<div class="qa"><p class="q">13. You are in /home/user. Give one command creating the whole path <code>a/b/c</code>.</p>
+<p class="a"><code>mkdir -p a/b/c</code> — plain <code>mkdir a/b/c</code> fails if a or a/b don't exist yet; -p creates parents silently.</p></div>
+
+<div class="qa"><p class="q">14. (Real Q1 style, MSQ) Move report1.txt from Work/Reports to Backup, delete the now-empty Reports, list Backup. Which sets work?<br>A. <code>mv Work/Reports/report1.txt Backup/ ; rmdir Work/Reports ; ls Backup</code><br>B. <code>mv Work/Reports/report1.txt Backup/ ; rm -rf Work/Reports ; ls Backup</code><br>C. <code>cp Work/Reports/report1.txt Backup/ ; rmdir Work/Reports ; ls Backup</code><br>D. <code>mv Work/Reports/report1.txt Backup/ ; rm Work/Reports ; ls Backup</code></p>
+<p class="a"><strong>A and B.</strong> rmdir works because the dir is now empty; rm -rf also deletes it. C fails: cp leaves report1.txt inside → rmdir errors (directory not empty) — and it's a copy, not a move. D fails: rm without -r cannot delete a directory.</p></div>
+
+<div class="qa"><p class="q">15. What's the difference between <code>which</code>, <code>whatis</code> and <code>type</code>?</p>
+<p class="a"><code>which cmd</code> → path of the executable. <code>whatis cmd</code> → one-line description from the man database. <code>type cmd</code> → how bash will interpret it (alias? builtin? file?). Example: <code>type ll</code> → "ll is aliased to 'ls -alF'".</p></div>
+
+<div class="qa"><p class="q">16. <code>uname</code> vs <code>uname -a</code>?</p>
+<p class="a"><code>uname</code> prints just the kernel name (Linux). <code>-a</code> = all info: kernel version, hostname, architecture (x86_64), etc.</p></div>
+
+<div class="qa"><p class="q">17. (NAT practice) <code>touch f1; ln f1 f2; ln f2 f3; ln -s f1 s1; ln -s s1 s2</code> — how many inodes?</p>
+<p class="a"><strong>3.</strong> f1=f2=f3 share one inode (hard links chain to the same inode). s1 is its own inode (2), s2 is another symlink = another inode (3).</p></div>
+
+<div class="qa"><p class="q">18. Why does <code>cd ..</code> at <code>/</code> keep you at <code>/</code>?</p>
+<p class="a">The root directory is defined as <strong>its own parent</strong>. Related trick: <code>cd usr////bin</code> ≡ <code>cd usr/bin</code> — repeated slashes collapse.</p></div>
+
+<div class="pager">
+<a href="w1.html" data-dir="prev">← Week 1 lesson</a>
+<a href="w2.html" data-dir="next">Week 2 lesson →</a>
+</div>
+</div>
+</body>
+</html>

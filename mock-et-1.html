@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>End Term Mock Test 1 (100 marks)</title>
+<link rel="stylesheet" href="style.css">
+<script>(function(){var t=localStorage.getItem("sc-theme");if(t==="dark"||(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-theme","dark");})();</script>
+<script src="app.js" defer></script>
+<script src="quiz.js" defer></script>
+</head>
+<body data-track>
+<div class="topnav"><span><a href="index.html">🐧 SC Prep</a> ET Mock 1</span></div>
+<div class="wrap">
+<h1>End Term — Mock Test 1</h1>
+<p>Full syllabus (Weeks 1–11), 20 questions × 5 marks = 100, exactly like the real 18-Dec-25
+paper. 120 minutes. The real ET leans hard on scripting, sed, awk, cron, tar — so does this.</p>
+<div id="quiz-root"></div>
+
+<script>
+window.QUIZ = {
+key: "mock-et-1",
+minutes: 120,
+questions: [
+{type:"msq", marks:5, week:6,
+ q:"You are at /var/logs with structure:<pre><code>/var/logs\n├── current/\n│   ├── system.log\n│   └── kernel.log\n└── backup/</code></pre>Compress all files in <code>current</code> into a gzip tar archive <code>logs.tar.gz</code> placed in <code>backup</code>. Which command(s) work?",
+ opts:["<code>tar -czf backup/logs.tar.gz current/*</code>",
+       "<code>tar -czf backup/logs.tar.gz -C current .</code>",
+       "<code>tar -czf current/logs.tar.gz backup/*</code>",
+       "<code>gzip -c current/* &gt; backup/logs.tar.gz</code>"],
+ ans:[0,1],
+ expl:"Syntax: tar -czf ARCHIVE SOURCES. -C current . = cd into current and pack everything. Option 3 swaps archive/source; gzip alone can't create a multi-file tar."},
+
+{type:"msq", marks:5, week:6,
+ q:"names.txt:<pre><code>alice\nbob\nalice\ncharlie\nbob\nbob\ndavid</code></pre>Need: (1) sorted list of distinct names displayed, (2) count of distinct names. Which command(s) achieve BOTH?",
+ opts:["<code>sort names.txt | uniq | tee /dev/tty | wc -l</code>",
+       "<code>sort -u names.txt | tee /dev/tty | wc -l</code>",
+       "<code>uniq names.txt | tee /dev/tty | wc -l</code>",
+       "<code>sort names.txt | uniq -c</code>"],
+ ans:[0,1],
+ expl:"sort|uniq ≡ sort -u; tee /dev/tty prints the list while passing it to wc -l (4). uniq without sort misses non-adjacent duplicates; uniq -c gives per-name counts, no total."},
+
+{type:"msq", marks:5, week:8,
+ q:"users.txt:<pre><code>alice:x:1001\nbob:x:1002\ncharlie:x:1003</code></pre>Replace every <code>:x:</code> with <code>:admin:</code> and DISPLAY the result without modifying the file. Which work?",
+ opts:["<code>sed 's/:x:/:admin:/' users.txt</code>",
+       "<code>sed -i 's/:x:/:admin:/' users.txt</code>",
+       "<code>grep ':x:' users.txt &gt; users.txt</code>",
+       "<code>sed 's/:x:/:admin:/g' users.txt</code>"],
+ ans:[0,3],
+ expl:"Without -i sed only prints — file untouched (with one :x: per line, /g changes nothing but is equally correct). -i modifies the file; redirecting a file onto itself truncates it BEFORE grep reads."},
+
+{type:"msq", marks:5, week:3,
+ q:"<code>ls /etc/passwd /etc/doesnotexist</code> — save ONLY errors to errors.txt and ONLY output to output.txt:",
+ opts:["<code>ls /etc/passwd /etc/doesnotexist 1&gt;output.txt 2&gt;errors.txt</code>",
+       "<code>ls /etc/passwd /etc/doesnotexist &gt;output.txt 2&gt;&amp;1</code>",
+       "<code>ls /etc/passwd /etc/doesnotexist 2&gt;errors.txt &gt;output.txt</code>",
+       "<code>ls /etc/passwd /etc/doesnotexist &amp;&gt;output.txt</code>"],
+ ans:[0,2],
+ expl:"Separate targets, so order is free. 2&gt;&amp;1 and &amp;&gt; merge both into one file — wrong here."},
+
+{type:"msq", marks:5, week:9,
+ q:"sales.txt:<pre><code>Alice 200\nBob 150\nAlice 300\nCharlie 400\nBob 100</code></pre>Total per person, sorted by total descending — which work?",
+ opts:["<code>awk '{arr[$1]+=$2} END{for(i in arr) print i, arr[i]}' sales.txt | sort -k2 -nr</code>",
+       "<code>sort -k1 sales.txt | uniq -c</code>",
+       "<code>awk '{sum[$1]+=$2} END{for(i in sum) print i, sum[i]}' sales.txt | sort -rnk2</code>",
+       "<code>cat sales.txt | cut -d\" \" -f1 | uniq -c</code>"],
+ ans:[0,2],
+ expl:"Associative array accumulates per name; sort -k2 -nr ≡ sort -rnk2 (numeric, reverse, key 2). uniq -c counts LINES, it can't add 200+300."},
+
+{type:"nat", marks:5, week:3,
+ q:"If no Project* directories exist, how many DIRECTORIES does this create?<pre><code>mkdir -p Project{1..2}/Module{1..3} &amp;&amp; touch Project{1..2}/Module{1..3}/README.md || touch fallback.log</code></pre>",
+ ans:"8",
+ expl:"Project1, Project2 (2) + Module1..3 under each (6) = 8. READMEs are files; fallback.log skipped because the && chain succeeded."},
+
+{type:"msq", marks:5, week:4,
+ q:"emails.txt:<pre><code>alice@example.com\nbob@university.org\ncharlie@mail.net\ndavid@company.org\neve@service.com</code></pre>Extract valid email lines but EXCLUDE any ending in .org:",
+ opts:["<code>egrep \"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.(com|net)$\" emails.txt</code>",
+       "<code>egrep \".*@.*\\.(com|net)$\" emails.txt</code>",
+       "<code>grep -v \"\\.org$\" emails.txt | grep \"@\"</code>",
+       "<code>egrep \"^[^@]+@[^ ]+\\.(?!org)[a-z]{2,3}$\" emails.txt</code>"],
+ ans:[0,1,2],
+ expl:"Three routes: full email pattern limited to com|net; simpler anchored (com|net)$; or invert-match .org$ then require @. Option 4 uses a Perl lookahead (?!) — egrep/ERE does not support it."},
+
+{type:"mcq", marks:5, week:3,
+ q:"data.txt: foo / bar / baz. Final output of:<pre><code>grep \"baz\" data.txt &amp;&amp; grep \"xyz\" data.txt || grep \"bar\" data.txt</code></pre>",
+ opts:["Only baz","Only bar","baz and bar","Nothing"],
+ ans:2,
+ expl:"grep baz prints baz + succeeds → grep xyz runs, prints nothing, FAILS → || fires → grep bar prints bar."},
+
+{type:"mcq", marks:5, week:2,
+ q:"data.txt (7 lines): OK / FAIL / PENDING / FAIL / OK / DONE / FAIL. In vi execute <code>:g/FAIL/d</code> then <code>:v/OK/s/.*/CHECK/</code>. Final contents?",
+ opts:["OK CHECK OK CHECK","CHECK OK CHECK OK","OK PENDING OK DONE","CHECK PENDING CHECK DONE"],
+ ans:0,
+ expl:":g/FAIL/d deletes 3 lines → OK PENDING OK DONE. :v acts on lines NOT matching OK → PENDING and DONE become CHECK → OK CHECK OK CHECK."},
+
+{type:"msq", marks:5, week:8,
+ q:"ping output line: <code>5 packets transmitted, 0 received, 100% packet loss, time 4073ms</code>. Which extract just the percentage (e.g. \"100%\")?",
+ opts:["<code>grep -Eo '[0-9]+(\\.[0-9]+)?%' | tail -1</code> — wait, applied as: <code>ping -c 5 host | grep -Eo '[0-9]+(\\.[0-9]+)?%' | tail -1</code>",
+       "<code>ping -c 5 host | sed -n 's/.* \\([0-9.]*%\\) packet loss.*/\\1/p'</code>",
+       "<code>ping -c 5 host | grep '%'</code>",
+       "<code>ping -c 5 host | awk '{print $1}'</code>"],
+ ans:[0,1],
+ expl:"-Eo prints just the matched % tokens (tail -1 keeps the loss one); the sed capture group replaces the whole line with just the %. Option 3 prints the whole line; option 4 the wrong field of every line."},
+
+{type:"mcq", marks:5, week:3,
+ q:"data.txt: apple / banana / cherry. Result of:<pre><code>cat data.txt &gt;out.txt 2&gt;&amp;1 | grep 'a'</code></pre>",
+ opts:["out.txt contains all lines of data.txt and nothing is printed to the terminal",
+       "Both stdout and stderr are piped to grep; matching lines shown; out.txt is empty",
+       "Only stderr goes to out.txt; grep prints apple and banana",
+       "Error — redirection before a pipe is invalid"],
+ ans:0,
+ expl:"The &gt; captures stdout BEFORE the pipe sees it → grep reads an empty stream. All three lines land in out.txt; terminal silent."},
+
+{type:"mcq", marks:5, week:6,
+ q:"script.sh:<pre><code>#!/bin/bash\nfor arg in \"$*\"; do echo \"Arg: $arg\"; done\nfor arg in \"$@\"; do echo \"Arg2: $arg\"; done</code></pre>Run: <code>./script.sh one \"two three\" four</code>. Output?",
+ opts:["Arg: one two three four ⏎ Arg2: one ⏎ Arg2: two three ⏎ Arg2: four",
+       "Arg: one ⏎ Arg: two three ⏎ Arg: four ⏎ Arg2: one ⏎ Arg2: two three ⏎ Arg2: four",
+       "Arg: one two three four ⏎ Arg2: one two three four",
+       "Arg: one ⏎ Arg: two ⏎ Arg: three ⏎ Arg: four"],
+ ans:0,
+ expl:"\"$*\" = ONE joined string → single iteration. \"$@\" = each original argument separately, preserving the quoted \"two three\"."},
+
+{type:"mcq", marks:5, week:7,
+ q:"Script:<pre><code>#!/bin/bash\ncheck() {\n  ls /nonexistent &gt;/dev/null\n  echo \"Done\"\n}\ncheck\necho $?</code></pre>Last two lines of output?",
+ opts:["ls: cannot access '/nonexistent'… then 1","ls: cannot access '/nonexistent'… then 0","Done then 1","Done then 0"],
+ ans:3,
+ expl:"Function's exit status = its LAST command (echo Done) = 0. The ls error appears too (stderr wasn't redirected), but the LAST TWO lines are Done and 0."},
+
+{type:"mcq", marks:5, week:7,
+ q:"Script:<pre><code>val=$(echo \"report.txt\" | sed 's/report/file/')\ncase $val in\n  f*) echo \"Starts with f\" ;;&amp;\n  *.txt) echo \"Ends with .txt\" ;;&amp;\n  file.*) echo \"File with extension\" ;&amp;\n  *) echo \"Default case\" ;;\nesac</code></pre>Output?",
+ opts:["All four lines","Starts with f ⏎ Ends with .txt ⏎ File with extension","Ends with .txt ⏎ File with extension ⏎ Default case","Starts with f ⏎ Ends with .txt ⏎ Default case"],
+ ans:0,
+ expl:"val=file.txt. ;;& = keep testing next patterns (both match); ;& = fall through into the NEXT body without testing → Default also prints."},
+
+{type:"mcq", marks:5, week:7,
+ q:"DEBUG is UNSET. Script:<pre><code>if [ \"$DEBUG\" -eq 1 ]; then\n  echo \"Debug Mode ON\"\nfi</code></pre>What happens?",
+ opts:["Prints Debug Mode ON","Exits silently printing nothing","An error: integer expression expected","DEBUG is set to 1 automatically"],
+ ans:2,
+ expl:"\"$DEBUG\" → empty string; [ \"\" -eq 1 ] is not a valid integer comparison → bash prints an error. Guard with ${DEBUG:-0}."},
+
+{type:"mcq", marks:5, week:8,
+ q:"Crontab entry: <code>0 3 * * * /home/user/cleanup.sh &gt;&gt; /var/log/cleanup.log 2&gt;&amp;1</code>. Which statement is true?",
+ opts:["Runs at 3 PM daily and appends output to cleanup.log",
+       "Runs at 3 AM daily; both stdout and stderr are APPENDED to cleanup.log",
+       "Runs every minute during the 3 AM hour",
+       "Runs at 3 AM daily; output OVERWRITES cleanup.log"],
+ ans:1,
+ expl:"Hour field 3 = 03:00 (24-hour). &gt;&gt; appends; 2&gt;&amp;1 folds stderr in. Every-minute would be * 3 * * *."},
+
+{type:"mcq", marks:5, week:9,
+ q:"file.txt: apple / banana / apple / orange / banana. Output of:<pre><code>awk '{lines[$0]++}\nEND{for (line in lines) if (lines[line] &gt; 1) print line, lines[line]}' file.txt</code></pre>",
+ opts:["apple 2 ⏎ banana 2 (order may vary)","apple 2 ⏎ banana 2 ⏎ orange 1","apple ⏎ banana ⏎ orange","apple banana orange"],
+ ans:0,
+ expl:"Counts: apple 2, banana 2, orange 1. The condition &gt; 1 drops orange."},
+
+{type:"mcq", marks:5, week:8,
+ q:"<code>sed '/TEST/s/FAIL/PASS/g' results.log</code> — behaviour?",
+ opts:["Replaces FAIL with PASS everywhere in the file",
+       "Replaces FAIL with PASS only on lines containing TEST",
+       "Deletes lines containing TEST",
+       "Replaces TEST with PASS"],
+ ans:1,
+ expl:"/TEST/ is an address filter; s/FAIL/PASS/g runs only on selected lines."},
+
+{type:"mcq", marks:5, week:10,
+ q:"User <code>iitm</code>, host <code>linuxbox</code>, cwd <code>/home/iitm/projects</code>, prompt set: <code>export PS1=\"[\\u@\\h \\w]$ \"</code>. The prompt looks like:",
+ opts:["[iitm@linuxbox ~/projects]$","[linuxbox@iitm projects]$","[\\u@\\h \\w]$","[iitm@projects linuxbox]$"],
+ ans:0,
+ expl:"\\u=user, \\h=host, \\w=cwd (home shown as ~). Escapes are EXPANDED — option 3 would need single-quoted non-escape handling. (Papers sometimes print the full /home path variant — same substitution logic.)"},
+
+{type:"mcq", marks:5, week:6,
+ q:"<code>tar -czf backup-$(date +%Y%m%d%H%M).tar.gz /home/user</code> executed on 21 Sep 2025 at 14:35. Archive name?",
+ opts:["backup-202509211435.tar.gz","backup-2025-09-21-14-35.tar.gz","backup-2025Sep211435.tar.gz","backup-1435-21-09-2025.tar.gz"],
+ ans:0,
+ expl:"%Y%m%d%H%M = 2025 09 21 14 35 concatenated — no separators in the format string, none in the name."}
+]};
+</script>
+
+<div class="pager">
+<a href="qb11.html" data-dir="prev">← Week 11 QB</a>
+<a href="mock-et-2.html" data-dir="next">ET Mock 2 →</a>
+</div>
+</div>
+</body>
+</html>

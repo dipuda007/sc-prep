@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz 1 Mock Test 2 (Weeks 1–4)</title>
+<link rel="stylesheet" href="style.css">
+<script>(function(){var t=localStorage.getItem("sc-theme");if(t==="dark"||(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-theme","dark");})();</script>
+<script src="app.js" defer></script>
+<script src="quiz.js" defer></script>
+</head>
+<body data-track>
+<div class="topnav"><span><a href="index.html">🐧 SC Prep</a> Q1 Mock 2</span></div>
+<div class="wrap">
+<h1>Quiz 1 — Mock Test 2</h1>
+<p><strong>Weeks 1–4 only.</strong> Modelled on the Oct-2025 QIM3 paper. Fresh questions —
+don't attempt until you've reviewed your Mock 1 mistakes. 60 minutes.</p>
+<div id="quiz-root"></div>
+
+<script>
+window.QUIZ = {
+key: "mock-q1-2",
+minutes: 60,
+questions: [
+{type:"mcq", marks:3, week:1,
+ q:"Run:<pre><code>touch log.txt\nln log.txt hard_log\nln -s log.txt soft_log</code></pre>Which statement about inodes is correct?",
+ opts:["<code>hard_log</code> and <code>log.txt</code> share the same inode; <code>soft_log</code> has a different inode",
+       "All three names have the same inode",
+       "<code>soft_log</code> and <code>log.txt</code> share the same inode; <code>hard_log</code> differs",
+       "Each of the three has a different inode"],
+ ans:0,
+ expl:"Hard link = another name for the SAME inode. Symlink = a new small file (own inode) storing the path."},
+
+{type:"mcq", marks:3, week:1,
+ q:"After <code>chmod 554 file1.txt</code>, which actions are allowed?",
+ opts:["Owner can only execute, group can only write, others can read",
+       "Owner can read and execute, group can read and execute, others can read",
+       "Owner can read and execute, group can write and execute, others can read",
+       "Owner can read and execute, group can read and write, others can read and write"],
+ ans:1,
+ expl:"5=r-x, 5=r-x, 4=r--. Nobody can write, not even the owner (until chmod)."},
+
+{type:"mcq", marks:3, week:4,
+ q:"Count files in /home/user/Data that start with <code>sales_</code>, followed by a single lowercase letter, ending <code>.csv</code>:",
+ opts:["<code>ls /home/user/Data/sales_*.csv | wc -l</code>",
+       "<code>ls /home/user/Data/sales_?.csv | wc -l</code>",
+       "<code>ls /home/user/Data/sales_[a-z]?.csv | wc -l</code>",
+       "<code>ls /home/user/Data/sales_[a-z].csv | wc -l</code>"],
+ ans:3,
+ expl:"[a-z] = exactly one lowercase letter. * = any string (sales_2024.csv would match); ? = any ONE char (digits too); [a-z]? = TWO characters."},
+
+{type:"mcq", marks:3, week:2,
+ q:"greetings.txt: replace every occurrence of the word Hello with Hi, then save and exit — correct in BOTH vi and nano?",
+ opts:["vi: <code>:s/Hello/Hi/</code> + <code>:wq</code>; nano: manually retype each",
+       "vi: <code>:%s/Hello/Hi/g</code> + <code>:wq</code>; nano: <code>Ctrl+\\</code>, Hello, Hi, <code>A</code>, then <code>Ctrl+O</code>, Enter, <code>Ctrl+X</code>",
+       "vi: <code>/Hello</code>, <code>R</code>, Hi, <code>:x</code>; nano: <code>Ctrl+W</code>, Hello, <code>Ctrl+D</code>",
+       "vi: <code>gg</code>, <code>dd</code>, <code>iHi</code>, Esc, <code>:wq</code>; nano: <code>Ctrl+A</code>, <code>Ctrl+K</code>, type Hi, <code>Ctrl+X</code>"],
+ ans:1,
+ expl:"%s///g = all lines all occurrences; nano's Ctrl+\\ is search-and-replace with A = replace all, Ctrl+O saves, Ctrl+X exits."},
+
+{type:"mcq", marks:3, week:3,
+ q:"Troubleshooting <code>deploy.sh</code>: show normal output on the screen and save only error messages to errors.txt:",
+ opts:["<code>./deploy.sh &gt; errors.txt</code>",
+       "<code>./deploy.sh &gt; /dev/null</code>",
+       "<code>./deploy.sh 2&gt; errors.txt</code>",
+       "<code>./deploy.sh &amp;&gt; errors.txt</code>"],
+ ans:2,
+ expl:"2&gt; redirects stderr only; stdout stays on the terminal."},
+
+{type:"mcq", marks:3, week:3,
+ q:"Which correctly combines intro.txt and summary.txt, sorts alphabetically, and OVERWRITES full_report.txt?",
+ opts:["<code>cat intro.txt | cat summary.txt | sort &gt; full_report.txt</code>",
+       "<code>cat intro.txt summary.txt | sort &gt;&gt; full_report.txt</code>",
+       "<code>cat intro.txt &gt; full_report.txt &amp;&amp; cat summary.txt | sort</code>",
+       "<code>cat intro.txt summary.txt | sort &gt; full_report.txt</code>"],
+ ans:3,
+ expl:"Two file arguments to one cat; pipe to sort; single &gt; overwrite."},
+
+{type:"mcq", marks:3, week:4,
+ q:"What does <code>grep -E '^[A-Za-z]{3}[0-9]{2}$' ids.txt</code> match?",
+ opts:["Lines starting with 3 letters and containing 2 digits anywhere",
+       "Lines containing exactly 3 letters followed by exactly 2 digits (whole line)",
+       "Lines ending with 2 digits",
+       "Any line containing at least 3 letters and 2 digits"],
+ ans:1,
+ expl:"^…$ anchors make the line exactly LLLDD."},
+
+{type:"mcq", marks:3, week:4,
+ q:"files.txt lists: report1.txt, report2.doc, summary.txt, notes.csv, backup.txt, report123.txt, report.txt. Find lines that start with <code>report</code> and end with <code>.txt</code>:",
+ opts:["<code>grep \"report\\.*txt\" files.txt</code>",
+       "<code>grep \"^report.*\\.txt$\" files.txt</code>",
+       "<code>egrep \"^report*.txt\" files.txt</code>",
+       "<code>grep \"^report.txt$\" files.txt</code>"],
+ ans:1,
+ expl:"^report anchor + .* + \\.txt$ anchor → report1.txt, report123.txt, report.txt. Option 1 unanchored; option 3's report* means 'repor' + t repeated; option 4's unescaped dot still only matches 10-char names like reportXtxt."},
+
+{type:"mcq", marks:4, week:3,
+ q:"You want to: try to extract the first 5 lines of input.txt; if that SUCCEEDS write \"Done\" to status.log; if it FAILS write \"Error in input\" to error.log:",
+ opts:["<code>head -n 5 input.txt &amp;&amp; echo \"Done\" &gt; status.log || echo \"Error in input\" &gt; error.log</code>",
+       "<code>head -n 5 input.txt || echo \"Done\" &gt; status.log &amp;&amp; echo \"Error in input\" &gt; error.log</code>",
+       "<code>head -n 5 input.txt | echo \"Done\" &gt; status.log || echo \"Error in input\" &gt; error.log</code>",
+       "<code>head -n 5 input.txt &amp;&amp; echo \"Error in input\" &gt; error.log || echo \"Done\" &gt; status.log</code>"],
+ ans:0,
+ expl:"cmd && on-success || on-failure — the standard pattern. Option 4 swaps the messages; pipes don't test success."},
+
+{type:"msq", marks:3, week:4,
+ q:"numbers.txt:<pre><code>ID: 102\nID: 215\nID: abc\nID: 330\nID: xyz\nID: 22A\nID: 2222\nID: A111</code></pre>Which commands find exactly the lines where ID is a 3-digit number?",
+ opts:["<code>egrep \"ID: [0-9]{3}$\" numbers.txt</code>",
+       "<code>egrep \"ID: [0-9]{2,3}\" numbers.txt</code>",
+       "<code>egrep \"ID: [0-9]{3,}\" numbers.txt</code>",
+       "<code>grep \"^ID: [0-9][0-9][0-9]$\" numbers.txt</code>"],
+ ans:[0,3],
+ expl:"102, 215, 330 only. The $ (or full anchoring) is what excludes 2222 and 22A."},
+
+{type:"msq", marks:3, week:2,
+ q:"Which commands display the IP address and network interfaces of your system?",
+ opts:["<code>ping</code>","<code>ifconfig</code>","<code>netstat</code>","<code>ipconf</code>","<code>ip addr</code>"],
+ ans:[1,4],
+ expl:"ifconfig / ip addr. The others: reachability, connections, non-existent."},
+
+{type:"nat", marks:3, week:3,
+ q:"None of the directories exist. How many directories are created?<pre><code>mkdir test-{0..3} &amp;&amp; mkdir test-{4..6} || mkdir test-{7..10}</code></pre>",
+ ans:"7",
+ expl:"4 (test-0..3) + 3 (test-4..6); the || branch never runs because the && chain succeeded."},
+
+{type:"nat", marks:4, week:4,
+ q:"ips.txt:<pre><code>10.0.0.1\n172.16.5.4\n192.168.1.1\n8.8.8.8\n127.0.0.1\n15.12.34.56\n130.25.36.48\n1.2.3.4\n100.50.25.75\n200.100.50.25</code></pre>Output of <code>grep -E '^([1-9]|[1-9][0-9]|1[0-1][0-9]|12[0-6])\\.' ips.txt | wc -l</code>?",
+ ans:"5",
+ expl:"First octet 1–126: 10 ✔, 172 ✘, 192 ✘, 8 ✔, 127 ✘ (excluded by design), 15 ✔, 130 ✘, 1 ✔, 100 ✔, 200 ✘ → 5."},
+
+{type:"msq", marks:3, week:1,
+ q:"Tree: /home/user has Projects/ProjectA/main.py, Projects/ProjectB/app.js, Resources/notes.txt, Archive. Create directory <code>Reference</code> inside Resources and an empty <code>index.md</code> inside it. Which work?",
+ opts:["<code>mkdir Resources/Reference<br>touch Resources/Reference/index.md</code>",
+       "<code>mkdir -p Resources/Reference<br>cd Resources/Reference<br>touch index.md</code>",
+       "<code>mkdir Resources/index.md<br>touch Resources/Reference</code>",
+       "<code>mkdir Reference<br>touch Reference/index.md</code>"],
+ ans:[0,1],
+ expl:"Both create the dir in the right place then the file inside. Option 3 swaps mkdir/touch roles; option 4 creates Reference at /home/user level, not inside Resources."},
+
+{type:"msq", marks:3, week:1,
+ q:"Same tree. Move main.py from ProjectA to ProjectB, delete the now-empty ProjectA, list ProjectB. Which sets work?",
+ opts:["<code>mv Projects/ProjectA/main.py Projects/ProjectB/<br>rmdir Projects/ProjectA<br>ls Projects/ProjectB</code>",
+       "<code>mv Projects/ProjectA/main.py Projects/ProjectB/<br>rm Projects/ProjectA<br>ls Projects/ProjectB</code>",
+       "<code>cp Projects/ProjectA/main.py Projects/ProjectB/<br>rmdir Projects/ProjectA<br>ls Projects/ProjectA</code>",
+       "<code>mv Projects/ProjectA/main.py Projects/ProjectB/<br>rm -rf Projects/ProjectA<br>ls Projects/ProjectB</code>"],
+ ans:[0,3],
+ expl:"rmdir on emptied dir ✔; rm -rf ✔. Plain rm can't delete directories; cp leaves the file behind (rmdir fails) and lists the wrong folder."},
+
+{type:"mcq", marks:3, week:2,
+ q:"Which command shows information on open network ports?",
+ opts:["<code>netstat</code>","<code>whois</code>","<code>wireshark</code>","<code>nslookup</code>"],
+ ans:0,
+ expl:"netstat prints connections and listening ports."},
+
+{type:"mcq", marks:3, week:1,
+ q:"The first column block of <code>ls -l</code> output (like <code>-rw-r--r--</code>) represents:",
+ opts:["Name of the user","Name of the group","Type of file and its permissions","Number of hard links"],
+ ans:2,
+ expl:"1 type char + 9 permission chars. Links count is the next column, then owner, then group."},
+
+{type:"mcq", marks:3, week:1,
+ q:"Command to change permissions of myfile.sh: owner full access, group read+execute, others read only?",
+ opts:["<code>chmod 457 myfile.sh</code>","<code>chmod 754 myfile.sh</code>","<code>chmod 751 myfile.sh</code>","<code>chmod 157 myfile.sh</code>"],
+ ans:1,
+ expl:"rwx=7, r-x=5, r--=4 → 754. Order is ALWAYS user, group, others."},
+
+{type:"mcq", marks:3, week:3,
+ q:"What does <code>sudo apt-get autoremove</code> do?",
+ opts:["Removes a package together with its configuration files",
+       "Removes dependency packages that are no longer needed by anything",
+       "Clears the downloaded .deb cache",
+       "Uninstalls the most recently installed package"],
+ ans:1,
+ expl:"autoremove = orphaned dependencies. purge = pkg+config; clean = cache."},
+
+{type:"mcq", marks:3, week:3,
+ q:"A process is running in the foreground. Which key SUSPENDS it (so you can resume with fg)?",
+ opts:["Ctrl+C","Ctrl+Z","Ctrl+D","Ctrl+L"],
+ ans:1,
+ expl:"Ctrl+Z stops (suspends) the job; jobs lists it, fg resumes. Ctrl+C kills; Ctrl+D sends EOF; Ctrl+L clears."},
+
+{type:"mcq", marks:3, week:2,
+ q:"scp usage: copy <code>data.tar</code> FROM remote machine 10.17.0.167 (user gphani, file in Documents/) TO your current directory:",
+ opts:["<code>scp . gphani@10.17.0.167:Documents/data.tar</code>",
+       "<code>scp gphani@10.17.0.167:Documents/data.tar .</code>",
+       "<code>ssh gphani@10.17.0.167 cp Documents/data.tar .</code>",
+       "<code>scp Documents/data.tar gphani@10.17.0.167:.</code>"],
+ ans:1,
+ expl:"scp SOURCE DEST — remote source is user@host:path, local dest is '.'. Option 1 and 4 copy the wrong direction."},
+
+{type:"nat", marks:3, week:1,
+ q:"How many inodes:<pre><code>touch a.txt\nln a.txt b.txt\nln b.txt c.txt\nln -s a.txt s1\nln -s s1 s2\nln -s c.txt s3</code></pre>",
+ ans:"4",
+ expl:"a=b=c hard-linked → 1 inode. s1, s2, s3 are three separate symlinks → 3 more. Total 4."},
+
+{type:"mcq", marks:3, week:2,
+ q:"In ed/vi buffers: you edited a file in ed and typed <code>q</code> without <code>w</code>. What is saved?",
+ opts:["Everything — ed saves continuously",
+       "Nothing — changes lived in the buffer and were discarded",
+       "Only the lines you printed with p",
+       "ed asks and always saves on quit"],
+ ans:1,
+ expl:"All edits happen in a memory buffer until w writes them to disk. q without w = lost (ed shows ? once as a warning)."},
+
+{type:"mcq", marks:3, week:3,
+ q:"<code>echo {A..C}{1..2}</code> prints:",
+ opts:["A1 B1 C1 A2 B2 C2","A1 A2 B1 B2 C1 C2","{A..C}{1..2}","A 1 B 2 C"],
+ ans:1,
+ expl:"Left brace varies slowest: A1 A2 B1 B2 C1 C2."},
+
+{type:"mcq", marks:3, week:4,
+ q:"Which prints only the lines of app.log NOT containing \"DEBUG\"?",
+ opts:["<code>grep -c DEBUG app.log</code>","<code>grep -v DEBUG app.log</code>","<code>grep -o DEBUG app.log</code>","<code>grep -w DEBUG app.log</code>"],
+ ans:1,
+ expl:"-v inverts the match. -c counts, -o prints matched text, -w whole words."},
+
+{type:"mcq", marks:3, week:3,
+ q:"What does <code>cmd &gt; out.txt 2&gt;&amp;1</code> do?",
+ opts:["stdout to out.txt, stderr to the screen",
+       "stderr to out.txt, stdout to the screen",
+       "both stdout and stderr into out.txt",
+       "syntax error"],
+ ans:2,
+ expl:"stdout → out.txt first, then 2&gt;&amp;1 points stderr at stdout's target. Order matters: reversed, stderr would still hit the screen."},
+
+{type:"mcq", marks:3, week:1,
+ q:"Which command shows a one-line description of the command <code>ls</code>?",
+ opts:["<code>whatis ls</code>","<code>which ls</code>","<code>where ls</code>","<code>file ls</code>"],
+ ans:0,
+ expl:"whatis = one-line man summary. which = executable path; file = file type of a given file."},
+
+{type:"nat", marks:3, week:3,
+ q:"<code>touch f{1..4}.txt; rm f2.txt f3.txt; ls f*.txt | wc -l</code> — output?",
+ ans:"2",
+ expl:"Created 4, removed 2 → f1.txt and f4.txt remain → wc -l counts 2 lines."}
+]};
+</script>
+
+<div class="pager">
+<a href="mock-q1-1.html" data-dir="prev">← Q1 Mock 1</a>
+<a href="index.html" data-dir="next">Home →</a>
+</div>
+</div>
+</body>
+</html>
