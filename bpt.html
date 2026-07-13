@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BPT Guide — all 4 Bash Practice Tests, solved &amp; explained</title>
+<link rel="stylesheet" href="style.css">
+<script>(function(){var t=localStorage.getItem("sc-theme");if(t==="dark"||(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-theme","dark");})();</script>
+<script src="app.js" defer></script>
+</head>
+<body data-track>
+<div class="topnav"><span><a href="index.html">🐧 SC Prep</a> BPT Guide</span></div>
+<div class="wrap">
+
+<h1>BPT Guide — the 4 terminal tests, solved &amp; explained</h1>
+
+<p>BPTs are graded exercises done in the <strong>course's online terminal</strong>. Same skills
+as the OPPE, smaller problems — treat them as free OPPE training. Try each problem yourself
+FIRST, then open the solution.</p>
+
+<h2>The workflow (same every BPT)</h2>
+<ol>
+<li>Open the course terminal. The work area is <code>~/se2001</code> (visible under <code>/opt/se2001</code>).</li>
+<li><code>cd se2001</code> — then make the problem folders if not present:<br>
+<code>mkdir BPT2_problem_1 BPT2_problem_2 BPT2_problem_3 BPT2_problem_4</code></li>
+<li><code>cd BPT2_problem_1</code> then:
+<table>
+<tr><th>Command</th><th>Does</th></tr>
+<tr><td><code>synchro show</code></td><td>display this problem's statement</td></tr>
+<tr><td><code>synchro init</code></td><td>set up the problem's starting files (run when the problem says so)</td></tr>
+<tr><td><code>synchro eval</code></td><td><strong>grade your solution</strong> (run after finishing)</td></tr>
+<tr><td><code>synchro status</code></td><td>overall marks so far</td></tr>
+</table></li>
+<li>Script problems: <code>vi script.sh</code> → press <code>i</code> → type the script →
+<code>Esc</code> → <code>:wq</code> → <code>chmod +x script.sh</code> → <code>synchro eval</code>.</li>
+<li><code>cd ..</code> and repeat for the next problem.</li>
+</ol>
+<div class="warn">Exact filenames matter: <code>script.sh</code> vs <code>function.sh</code> vs
+<code>convert_file.sh</code> vs <code>replace_second_occurrence.sed</code> — each problem names
+its file. "Standard input" means your script reads stdin (grep/read with no filename), NOT a
+hardcoded file. Test with the sample before <code>synchro eval</code>:
+<code>cat sample.txt | ./script.sh</code>.</div>
+
+<h2>BPT 1 — files, links, permissions, diff/comm, nslookup</h2>
+
+<div class="qa"><p class="q">BPT1 · Problem 1 — Dept1..5 each have TeamA..C dirs; create empty project1..project10 in EVERY team directory (one command).</p>
+<p class="a"><pre><code>synchro init          # creates the Dept/Team tree first!
+touch Dept{1..5}/Team{A..C}/project{1..10}</code></pre>
+Brace expansion multiplies: 5 × 3 × 10 = 150 paths from one touch. Run <code>synchro init</code> BEFORE — the Dept/Team directories must exist since touch doesn't create parents.</p></div>
+
+<div class="qa"><p class="q">BPT1 · Problem 2 — build the <code>project/</code> tree with brace expansion, hard links, soft links, then chmod 755/700/644/755.</p>
+<p class="a"><pre><code>synchro init
+mkdir project
+mkdir -p project/src/{module1,module2}/{include,lib}
+mkdir -p project/docs/{api,manual}
+mkdir project/bin
+
+touch project/src/module1/include/module1.h
+touch project/src/module1/lib/module1.so
+touch project/src/module2/include/module2.h
+touch project/src/module2/lib/module2.so
+
+# hard links into bin (ln SOURCE LINKNAME)
+ln project/src/module1/include/module1.h project/bin/module1_hardlink.h
+ln project/src/module2/lib/module2.so   project/bin/module2_hardlink.so
+
+# soft links — target is relative to WHERE THE LINK LIVES
+ln -s docs project/documentation
+ln -s ../../module1/lib/module1.so project/src/module2/lib/module1_symlink.so
+
+chmod 755 project
+chmod 700 project/src project/src/module1 project/src/module1/include \
+          project/src/module1/lib project/src/module2 \
+          project/src/module2/include project/src/module2/lib
+chmod 644 project/src/module1/include/module1.h \
+          project/src/module2/include/module2.h project/bin/module1_hardlink.h
+chmod 755 project/src/module1/lib/module1.so \
+          project/src/module2/lib/module2.so project/bin/module2_hardlink.so</code></pre>
+Key traps: the symlink <code>project/documentation → docs</code> uses just "docs" because both
+sit inside project/. The module1_symlink.so target climbs <code>../../</code> from
+module2/lib up to src, then down module1/lib. Hard links share permissions with their target
+automatically (same inode).</p></div>
+
+<div class="qa"><p class="q">BPT1 · Problem 3 — /opt/assets/file1.txt and file2.txt hold river names. script.sh must (1) show differences in unified format, (2) print names common to both.</p>
+<p class="a"><pre><code>vi script.sh</code></pre><pre><code>#!/bin/bash
+diff -u /opt/assets/file1.txt /opt/assets/file2.txt
+comm -12 &lt;(sort /opt/assets/file1.txt) &lt;(sort /opt/assets/file2.txt)</code></pre><pre><code>chmod +x script.sh
+synchro eval</code></pre>
+<code>diff -u</code> = unified format (the +/- patch style). <code>comm</code> compares two
+SORTED files: column 1 = only-in-file1, column 2 = only-in-file2, column 3 = common;
+<code>-12</code> suppresses columns 1 and 2, leaving the common names. <code>&lt;(sort …)</code>
+is process substitution — feeds sorted output as a temp file, since comm requires sorted input.</p></div>
+
+<div class="qa"><p class="q">BPT1 · Problem 4 — nslookup five sites, test each IP in a browser, then script.sh just echoes "site Yes/No" per your findings.</p>
+<p class="a"><pre><code>nslookup www.google.com     # note the IP, paste into browser
+# … repeat for yahoo, duckduckgo, youtube, aws.amazon.com</code></pre><pre><code>#!/bin/bash
+echo "www.google.com Yes"
+echo "www.yahoo.com No"
+echo "www.duckduckgo.com Yes"
+echo "www.youtube.com No"
+echo "www.aws.amazon.com No"</code></pre>
+Your Yes/No may differ — answer what YOU observe. (Many big sites reject bare-IP requests
+because of virtual hosting / SNI, so "No" is common. The graded part is the echo script; the
+learning part is DNS lookup.)</p></div>
+
+<h2>BPT 2 — grep extraction, || &amp;&amp;, log check + date, CSV filter</h2>
+
+<div class="qa"><p class="q">BPT2 · Problem 1 — HTML lines like <code>&lt;span class="country-name"&gt;France&lt;/span&gt;, … &lt;span class="country-capital"&gt;Paris&lt;/span&gt;</code> arrive on stdin. Print each country then its capital, one per line.</p>
+<p class="a"><pre><code>vi script.sh</code></pre><pre><code>#!/bin/bash
+grep -oP 'class="country-name"&gt;\K[^&lt;]+|class="country-capital"&gt;\K[^&lt;]+'</code></pre><pre><code>chmod +x script.sh
+synchro eval</code></pre>
+How it works: <code>-o</code> print only matches, one per line. <code>-P</code> Perl regex —
+needed for <code>\K</code>, which means "forget everything matched so far" → only what comes
+AFTER the &gt; is printed. <code>[^&lt;]+</code> = grab text until the next <code>&lt;</code>.
+The <code>|</code> alternation catches both spans in order of appearance → France, Paris,
+Japan, Tokyo…<br>
+No-PCRE alternative: <code>grep -o 'class="country-\(name\|capital\)"&gt;[^&lt;]*' | sed 's/.*&gt;//'</code></p></div>
+
+<div class="qa"><p class="q">BPT2 · Problem 2 — if directory <code>global_config</code> OR <code>local_config</code> exists, create empty file <code>default_config</code> in the cwd.</p>
+<p class="a"><pre><code>vi script.sh</code></pre><pre><code>#!/bin/bash
+if [ -d "global_config" ] || [ -d "local_config" ]; then
+    touch default_config
+fi</code></pre><pre><code>chmod +x script.sh
+synchro eval</code></pre>
+<code>-d</code> = "is a directory". <code>||</code> between two tests = bash OR. One-liner
+version using the Week-3 operators the hint asks for:
+<code>[ -d global_config ] || [ -d local_config ] &amp;&amp; touch default_config</code> —
+if the first test succeeds, || skips the second and &amp;&amp; fires; if the first fails, the
+second decides. Neither exists → touch never runs.</p></div>
+
+<div class="qa"><p class="q">BPT2 · Problem 3 — if "database_error" occurs in <code>app.log</code>, APPEND "&lt;timestamp&gt;: Database error found" to <code>error_report.log</code>. Sample: <code>Fri Jun 28 12:00:00 UTC 2024: Database error found</code></p>
+<p class="a"><pre><code>vi script.sh</code></pre><pre><code>#!/bin/bash
+if grep -q "database_error" app.log; then
+    timestamp=$(date -u)
+    echo "$timestamp: Database error found" &gt;&gt; error_report.log
+fi</code></pre><pre><code>chmod +x script.sh
+synchro eval</code></pre>
+<code>grep -q</code> prints nothing — it just sets the exit code, perfect inside if.
+<code>date -u</code> already outputs exactly the sample's format ("Fri Jun 28 12:00:00 UTC
+2024"); the explicit-format version <code>date -u +"%a %b %e %T UTC %Y"</code> works too.
+<code>&gt;&gt;</code> appends (running twice must add two lines, not overwrite).</p></div>
+
+<div class="qa"><p class="q">BPT2 · Problem 4 — people.csv rows (Name,Age) arrive on stdin. Keep only rows whose age is numeric — header also removed.</p>
+<p class="a"><pre><code>vi script.sh</code></pre><pre><code>#!/bin/bash
+grep -E ',[0-9]+$'</code></pre><pre><code>chmod +x script.sh
+synchro eval</code></pre>
+Keep lines ENDING in comma + digits. Header "Name,Age" ends in "Age" → dropped.
+"Jane Smith,twenty-five" → dropped. No filename after grep → it reads stdin, which is exactly
+what the evaluator pipes in. Stricter version for any column count:
+<code>grep -E '^([^,]+,)+[0-9]+$'</code> (one-or-more fields, then a numeric last field).</p></div>
+
+<h2>BPT 3 — CSV validation, multiples of 5, digit sum, find empty</h2>
+
+<div class="qa"><p class="q">BPT3 · Problem 1 — student_data.csv (StudentID,Name,Age,Grade). For every data row whose StudentID is NOT numeric print "Row N: Invalid StudentID" (N counts from the first data row).</p>
+<p class="a"><pre><code>#!/bin/bash
+row=1
+tail -n +2 student_data.csv | while IFS=',' read -r StudentID Name Age Grade
+do
+    if ! [[ "$StudentID" =~ ^[0-9]+$ ]]; then
+        echo "Row $row: Invalid StudentID"
+    fi
+    ((row++))
+done</code></pre>
+<code>tail -n +2</code> = from line 2 onwards (skips the header). <code>IFS=','</code> makes
+read split on commas into the four named variables. <code>=~ ^[0-9]+$</code> = entirely
+digits; <code>!</code> negates. Row counter starts at 1 for the first DATA row — matching the
+sample (abc123 on file-line 3 reports "Row 2").</p></div>
+
+<div class="qa"><p class="q">BPT3 · Problem 2 — CSV Name,Age on stdin (with header). Print names whose age is a multiple of 5.</p>
+<p class="a"><pre><code>#!/bin/bash
+grep -E ',[0-9]*[05]$' | cut -d',' -f1</code></pre>
+Multiples of 5 end in 0 or 5 — that's the whole trick! <code>[0-9]*[05]$</code> = digits
+ending in 0/5 at line end. Header can't match (no digits). <code>cut -d',' -f1</code> keeps
+just the name column.</p></div>
+
+<div class="qa"><p class="q">BPT3 · Problem 3 — read a number from stdin, print the sum of its digits (12345 → 15).</p>
+<p class="a"><pre><code>#!/bin/bash
+read number
+echo "$number" | grep -o . | paste -sd+ | bc</code></pre>
+Pipeline anatomy: <code>grep -o .</code> splits into one character per line (1/2/3/4/5),
+<code>paste -sd+</code> joins the lines with + ("1+2+3+4+5"), <code>bc</code> computes it.
+Same paste|bc pattern as the awk NF question in the real End Term — learn it once, use it
+everywhere.</p></div>
+
+<div class="qa"><p class="q">BPT3 · Problem 4 — script.sh takes a directory as argument; if missing, print an error + usage and exit 1. Otherwise find all EMPTY files under it, print their names and delete them.</p>
+<p class="a"><pre><code>#!/bin/bash
+if [ -z "$1" ]; then
+    echo "Error: Directory path not provided"
+    echo "Usage: $0 &lt;directory_path&gt;"
+    exit 1
+fi
+find "$1" -type f -empty -print -delete</code></pre>
+<code>-z "$1"</code> = argument empty/missing. find predicates run in order per file:
+matches type f AND empty → <code>-print</code> its name → <code>-delete</code> it.
+Order matters: -delete last.</p></div>
+
+<h2>BPT 4 — functions, case, getopts, sed scripts</h2>
+
+<div class="qa"><p class="q">BPT4 · Problem 1 — <code>function.sh</code> containing <code>file_check</code>: argument = filename; every line must be <code>Alphabets:hexcode</code>. All lines valid → "file PASSED", any invalid → "file FAILED".</p>
+<p class="a"><pre><code>file_check() {
+    local file="$1"
+    local valid_line_regex='^[A-Za-z]+:[0-9a-fA-F]+$'
+
+    while IFS= read -r line; do
+        if ! [[ "$line" =~ $valid_line_regex ]]; then
+            echo "$file FAILED"
+            return
+        fi
+    done &lt; "$file"
+
+    echo "$file PASSED"
+}</code></pre>
+Note the file is <code>function.sh</code> and contains ONLY the function (the grader sources
+it and calls file_check). Regex kept in a variable — inside <code>[[ =~ ]]</code> an unquoted
+variable is treated as regex. <code>return</code> exits the function at the FIRST bad line.
+Reading with <code>done &lt; "$file"</code> redirects the file into the loop. "7g8h9i" fails
+because g–i aren't hex.</p></div>
+
+<div class="qa"><p class="q">BPT4 · Problem 2 — filenames arrive on stdin; count Image (.jpg/.png/.gif), Document (.pdf/.docx/.txt), Compressed (.zip/.tar/.gz), Unknown; print a report.</p>
+<p class="a"><pre><code>#!/bin/bash
+image=0; document=0; compressed=0; unknown=0
+
+while read -r filename; do
+    case "$filename" in
+        *.jpg|*.png|*.gif)   ((image++)) ;;
+        *.pdf|*.docx|*.txt)  ((document++)) ;;
+        *.zip|*.tar|*.gz)    ((compressed++)) ;;
+        *)                   ((unknown++)) ;;
+    esac
+done
+
+echo "Report:"
+echo "Image file: $image"
+echo "Document file: $document"
+echo "Compressed file: $compressed"
+echo "Unknown file type: $unknown"</code></pre>
+case with glob patterns + | alternation is THE tool for extension sorting. while read with no
+file = reads stdin. Print the report EXACTLY as the sample (capitalisation, colons) — the
+evaluator string-compares.</p></div>
+
+<div class="qa"><p class="q">BPT4 · Problem 3 — <code>convert_file.sh</code> using getopts: -i input, -o output, -t csv2tsv|tsv2csv. Convert with sed.</p>
+<p class="a"><pre><code>#!/bin/bash
+input=""; output=""; type=""
+
+while getopts "i:o:t:" opt; do
+    case "$opt" in
+        i) input="$OPTARG" ;;
+        o) output="$OPTARG" ;;
+        t) type="$OPTARG" ;;
+        *) echo "Invalid option"; exit 1 ;;
+    esac
+done
+
+if [[ -z "$input" || -z "$output" || -z "$type" ]]; then
+    echo "Usage: -i &lt;input_file&gt; -o &lt;output_file&gt; -t &lt;csv2tsv|tsv2csv&gt;"
+    exit 1
+fi
+
+case "$type" in
+    csv2tsv) sed 's/,/\t/g' "$input" &gt; "$output" ;;
+    tsv2csv) sed 's/\t/,/g' "$input" &gt; "$output" ;;
+    *) echo "Unknown conversion type: $type"; exit 1 ;;
+esac</code></pre>
+<code>"i:o:t:"</code> — colon after each letter = option takes a value, delivered in
+<code>$OPTARG</code>. The conversion itself is one sed: replace every comma with tab (or
+back). Week 7's getopts lesson is exactly this pattern.</p></div>
+
+<div class="qa"><p class="q">BPT4 · Problem 4 — sed script <code>replace_second_occurrence.sed</code>: on lines starting with a hex code, replace the SECOND occurrence of "error" (case-insensitive, whole word) with "issue".</p>
+<p class="a"><pre><code>#!/usr/bin/sed -f
+/^[0-9a-fA-F]\{8\} /s/\&lt;[Ee][Rr][Rr][Oo][Rr]\&gt;/issue/2</code></pre>
+Run: <code>cat input.txt | sed -f replace_second_occurrence.sed</code>.<br>
+Anatomy: address <code>/^[0-9a-fA-F]\{8\} /</code> selects only lines starting with 8 hex chars
++ space ("nohexcode…" untouched). <code>s/…/issue/<strong>2</strong></code> — the trailing
+number replaces only the 2nd match on the line. <code>\&lt; \&gt;</code> word boundaries stop
+"errors" from matching. Case-insensitivity via the [Ee][Rr]… classes (portable) — GNU sed also
+accepts <code>s/\&lt;error\&gt;/issue/2I</code> (flag <code>2I</code> = 2nd match,
+ignore case).</p></div>
+
+<h2>Golden rules for every BPT</h2>
+<ul>
+<li><code>synchro show</code> first, read TWICE. <code>synchro init</code> when the problem provides files.</li>
+<li>Exact filename, exact output format, <code>chmod +x</code>, then <code>synchro eval</code>.</li>
+<li>"Standard input" → no filename in your grep/read/sed — the grader pipes data in.</li>
+<li>Test with the sample first: <code>printf 'John Doe,30\n' | ./script.sh</code>.</li>
+<li>Made a mess in a folder? You can usually <code>synchro init</code> again to reset (careful: wipes your work in that problem).</li>
+<li>Marks come from <code>synchro eval</code> — run it before leaving a problem, and <code>synchro status</code> at the end.</li>
+</ul>
+
+<div class="pager">
+<a href="terminal.html" data-dir="prev">← Mock Terminal</a>
+<a href="index.html" data-dir="next">Home →</a>
+</div>
+</div>
+</body>
+</html>
